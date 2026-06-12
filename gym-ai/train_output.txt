@@ -1,0 +1,67 @@
+﻿­ƒôè Chargement des donn├®es fatigue...
+=== FATIGUE ÔÇö distribution labels ===
+fatigue
+0    2919
+1     945
+Name: count, dtype: int64
+
+=== FATIGUE ÔÇö r├®sultats ===
+Accuracy: 0.6584
+              precision    recall  f1-score   support
+
+           0       0.66      0.64      0.65       579
+           1       0.66      0.67      0.66       589
+
+    accuracy                           0.66      1168
+   macro avg       0.66      0.66      0.66      1168
+weighted avg       0.66      0.66      0.66      1168
+
+Ô£à Mod├¿le fatigue sauvegard├®
+
+­ƒôè Chargement du dataset Multimodal Sports Injury...
+Ô£à 15420 lignes charg├®es
+Ô£à Apr├¿s suppression des NaN dans target: 15420 lignes
+Valeurs uniques de injury_occurred: [0 2 1]
+Distribution target:
+injury_binary
+0    9868
+1    5552
+Name: count, dtype: int64
+Avant suppression des NaN: 15420 lignes
+Apr├¿s suppression des NaN: 15420 lignes ÔÇö y=15420
+NaN dans X: 0
+NaN dans y: 0
+Ô£à 15420 lignes pr├®par├®es ÔÇö y distribution: {0: 9868, 1: 5552}
+­ƒôè Apr├¿s SMOTE: {0: 9868, 1: 9868}
+
+=== BLESSURE ÔÇö r├®sultats ===
+Accuracy: 0.6943
+              precision    recall  f1-score   support
+
+           0       0.66      0.80      0.72      1956
+           1       0.75      0.59      0.66      1992
+
+    accuracy                           0.69      3948
+   macro avg       0.70      0.70      0.69      3948
+weighted avg       0.70      0.69      0.69      3948
+
+
+Feature importances:
+  Age: 0.4345
+  Training_Intensity: 0.0419
+  Training_Hours_Per_Week: 0.0405
+  Recovery_Days_Per_Week: 0.2917
+  Fatigue_Score: 0.0625
+  Load_Balance_Score: 0.0271
+  WeightLiftedNorm: 0.0290
+  HasCardio: 0.0000
+  CardioDuration: 0.0246
+  CardioIntensity: 0.0227
+  MuscleRiskScore: 0.0054
+  SessionsPerWeek: 0.0001
+  Gender: 0.0015
+  BMI: 0.0185
+
+Ô£à Tous les mod├¿les sauvegard├®s avec succ├¿s !
+   - Fatigue  : 3864 lignes base + FATIGUE_FEATURES=12 features
+   - Blessure : 15420 lignes totales apr├¿s concat + nettoyage

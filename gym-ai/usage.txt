@@ -1,0 +1,6 @@
+cd D:\Projet_pfe_final\gym-ai
+venv\Scripts\activate.bat
+python -m uvicorn app:app --reload --host 0.0.0.0 --port 5001
+
+REM Si "activate" ne change pas le python (ancien chemin D:\gym-ai) :
+REM   venv\Scripts\python.exe -m uvicorn app:app --reload --host 0.0.0.0 --port 5001

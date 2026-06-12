@@ -1,0 +1,29 @@
+[ {
+  "timestamp" : [ 2026, 5, 25, 1, 28, 6, 904105700 ],
+  "feedbacksUsed" : 0,
+  "success" : false,
+  "modelVersion" : "N/A",
+  "fatigueAccuracy" : "N/A",
+  "injuryAccuracy" : "N/A"
+}, {
+  "timestamp" : [ 2026, 5, 25, 1, 28, 14, 498906000 ],
+  "feedbacksUsed" : 0,
+  "success" : false,
+  "modelVersion" : "N/A",
+  "fatigueAccuracy" : "N/A",
+  "injuryAccuracy" : "N/A"
+}, {
+  "timestamp" : [ 2026, 5, 28, 19, 53, 0, 35517100 ],
+  "feedbacksUsed" : 0,
+  "success" : false,
+  "modelVersion" : "N/A",
+  "fatigueAccuracy" : "N/A",
+  "injuryAccuracy" : "N/A"
+}, {
+  "timestamp" : [ 2026, 5, 30, 22, 47, 23, 274106000 ],
+  "feedbacksUsed" : 10,
+  "success" : true,
+  "modelVersion" : "v4.1.20260530_224723",
+  "fatigueAccuracy" : "N/A (calcul après réentraînement)",
+  "injuryAccuracy" : "N/A (calcul après réentraînement)"
+} ]

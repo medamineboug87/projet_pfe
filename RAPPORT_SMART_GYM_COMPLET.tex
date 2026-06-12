@@ -1,0 +1,1960 @@
+% !TeX program = xelatex
+% !TeX TS-program = xelatex
+\documentclass[12pt,a4paper]{report}
+
+% Encodage et langue : XeLaTeX recommandé (arabe natif). pdfLaTeX → image garde_arabe_line.png
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage[french]{babel}
+  \frenchbsetup{StandardItemLabels=true}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+  \usepackage{polyglossia}
+  \usepackage{bidi}
+  \setdefaultlanguage{french}
+  \frenchsetup{StandardItemLabels=true}
+  \setotherlanguage{arabic}
+  \setmainfont{Latin Modern Roman}
+  \IfFontExistsTF{Amiri}{%
+    \setarabicfont{Amiri}[Script=Arabic,Scale=1.05]%
+  }{%
+    \IfFontExistsTF{Traditional Arabic}{%
+      \setarabicfont{Traditional Arabic}[Script=Arabic,Scale=1.0]%
+    }{%
+      \setarabicfont{Tahoma}[Script=Arabic,Scale=1.0]%
+    }%
+  }
+\fi
+
+% Page de garde officielle ISITCOM (modèle « Licence 2022 Multimédia »)
+\newcommand{\ISITComGardeArabe}{%
+  \begin{center}
+  \ifPDFTeX
+    \includegraphics[height=0.95cm,keepaspectratio]{garde_arabe_line.png}%
+  \else
+    \begin{otherlanguage}{arabic}
+      {\small المعهد العالي للإعلامية وتقنيات الاتصال بحمام سوسة}
+    \end{otherlanguage}
+  \fi
+  \end{center}
+}
+\newcommand{\ISITComGardeEntete}{%
+  \centering
+  {\large\textbf{INSTITUT SUPERIEUR D'INFORMATIQUE}}\\[0.15cm]
+  {\large\textbf{ET DES TECHNIQUES DE COMMUNICATION -- HAMMAM SOUSSE}}\\[0.35cm]
+  \ISITComGardeArabe\\[0.5cm]
+  \includegraphics[width=3.8cm]{image1.jpeg}\\[0.8cm]
+}
+\newcommand{\ISITComGardeCorps}{%
+  {\Huge\textbf{Rapport de stage de fin d'études}}\\[0.4cm]
+  {\normalsize Présenté en vue de l'obtention du diplôme de Licence en Science de\\
+  l'Informatique (Computer Science)}\\[0.25cm]
+  {\normalsize Spécialité : Informatique et Multimédia}\\[1cm]
+  \colorbox{gray!20}{%
+    \begin{minipage}{0.88\textwidth}
+      \centering\vspace{0.45cm}
+      {\Large\textbf{Smart Gym : Solution de gestion de salle de sport intégrant l'intelligence artificielle}}\\[0.45cm]
+    \end{minipage}
+  }\\[0.9cm]
+  {\normalsize Réalisé par :}\\[0.2cm]
+  {\Large\textbf{\color{orangeISIT}Mohamed Amine Bougrine}}\\[0.7cm]
+}
+\newcommand{\ISITComGardeEncadrants}{%
+  \begin{flushleft}
+    \textbf{Encadrant académique : Mr Adel Bouazra}\\[0.25cm]
+  \end{flushleft}
+  \centering
+  {\normalsize Société d'accueil}\\[0.15cm]
+  {\normalsize\textbf{Institut Supérieur d'Informatique et des Techniques de Communication}}\\[0.8cm]
+}
+\newcommand{\ISITComGardePied}{%
+  \vfill
+  {\small
+    Institut Supérieur d'Informatique et des Techniques de Communication Hammam Sousse : \textbf{ISITCOM}\\[0.15cm]
+    Tél/Fax : +216 73 37 15 71 / +216 73 36 44 11\\[0.4cm]
+  }
+  \noindent\rule{\textwidth}{0.4pt}\\[0.25cm]
+  {\normalsize Année universitaire : 2025/2026}
+}
+
+% Mise en page
+\usepackage[top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% Graphiques et couleurs
+% Compilation rapide : \fastcompiletrue  → pas d'images (option draft graphicx), listes figures omises
+% PDF final / soutenance : \fastcompilefalse → affiche les PNG/JPEG si présents dans graphicspath
+\newif\iffastcompile
+\fastcompilefalse
+\iffastcompile
+  \PassOptionsToPackage{draft}{graphicx}
+\fi
+\usepackage{graphicx}
+\usepackage{grffile}
+\newcommand{\stacklogo}[1]{\raisebox{-0.2\height}{\includegraphics[width=1.35cm,height=1.35cm,keepaspectratio]{#1}}}
+% Diagrammes de cas d'utilisation (chapitre besoins)
+\newcommand{\usecasediag}[1]{\includegraphics[width=0.78\textwidth,height=0.68\textheight,keepaspectratio]{#1}}
+\newcommand{\usecasediagglobal}[1]{\includegraphics[width=\textwidth,height=0.88\textheight,keepaspectratio]{#1}}
+% Figures section IA (chapitre III)
+\newcommand{\aidiagarch}[1]{\includegraphics[width=\textwidth,height=0.58\textheight,keepaspectratio]{#1}}
+\newcommand{\aidiagflux}[1]{\includegraphics[width=0.48\textwidth,keepaspectratio]{#1}}
+\newcommand{\aidiagfluxwide}[1]{\includegraphics[width=0.88\textwidth,keepaspectratio]{#1}}
+\newcommand{\aidiagboucle}[1]{\includegraphics[width=0.92\textwidth,keepaspectratio]{#1}}
+\newcommand{\aidiagperfo}[1]{\includegraphics[width=0.9\textwidth,keepaspectratio]{#1}}
+% Dossier des figures du rapport (noms identiques à \includegraphics{...}) :
+%   D:/media/             → bibliothèque principale des PNG/JPEG du projet
+%   diagrammes/sequence/  → séquences (si copies locales)
+%   diags/                → cas d'utilisation (si copies locales)
+\graphicspath{{D:/media/}{diagrammes/sequence/}{diags/}{./}}
+% Tableau « Import des figures » (section séquences) : \guidefiguresfalse avant la soutenance
+\newif\ifguidefigures
+\guidefigurestrue
+\usepackage{xcolor}
+\definecolor{orangeISIT}{RGB}{230, 100, 30}
+\usepackage{float}
+\usepackage{enumitem}
+% Puces rondes (•) partout : le français babel utilise des tirets par défaut
+\setlist[itemize,1]{label=\textbullet\enspace, leftmargin=1.6em, itemsep=0.15em}
+\setlist[itemize,2]{label=\textbullet\enspace, leftmargin=1.6em, itemsep=0.1em}
+\setlist[itemize,3]{label=\textbullet\enspace, leftmargin=1.6em, itemsep=0.1em}
+\setlist[enumerate,1]{label=\arabic*., leftmargin=1.8em}
+
+% Tableaux
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{amssymb}
+\usepackage{pifont}
+
+% Liens et références
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue,
+    citecolor=black,
+    pdfencoding=auto
+}
+
+% En-têtes et pieds de page
+\usepackage{fancyhdr}
+\setlength{\headheight}{15.35403pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+% Quatrième de couverture : Résumé + Abstract (sans en-tête ni numéro de page)
+\fancypagestyle{backcover}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% Titres de chapitres
+\usepackage{titlesec}
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand{\thesection}{\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+\titleformat{\chapter}[display]
+  {\normalfont\Large\bfseries\centering}
+  {Chapitre \thechapter}{10pt}{\Large}
+
+% Bib
+\usepackage{url}
+
+%-----------------------------------------------------
+\begin{document}
+
+% Évite les avertissements hyperref « duplicate page » (2 pages de garde)
+\hypersetup{pageanchor=false}
+
+%=====================================================
+% PAGE DE GARDE (modèle ISITCOM : Licence 2022 Multimédia)
+%=====================================================
+\begin{titlepage}
+\ISITComGardeEntete
+\ISITComGardeCorps
+\ISITComGardeEncadrants
+\ISITComGardePied
+\end{titlepage}
+
+%=====================================================
+% PAGE DE GARDE AVEC SIGNATURES
+%=====================================================
+\begin{titlepage}
+\ISITComGardeEntete
+\ISITComGardeCorps
+\begin{flushleft}
+  \small
+  \textbf{Encadrant académique : Mr Adel Bouazra} \hfill Date \ldots\ldots\ldots \hfill Signature \ldots\ldots\ldots\\[0.4cm]
+\end{flushleft}
+\centering
+{\normalsize Société d'accueil}\\[0.15cm]
+{\normalsize\textbf{Institut Supérieur d'Informatique et des Techniques de Communication}}\\[0.5cm]
+\ISITComGardePied
+\end{titlepage}
+
+\hypersetup{pageanchor=true}
+\setcounter{page}{1}
+
+%=====================================================
+% DEDICACES
+%=====================================================
+\chapter*{Dédicaces}
+\addcontentsline{toc}{chapter}{Dédicaces}
+
+\begin{center}
+\textit{À mes parents, je dédie mes plus profonds remerciements pour leur amour inconditionnel, leur soutien sans faille et leurs conseils précieux, qui ont toujours été le pilier essentiel de ma réussite.}\\[0.5cm]
+
+\textit{À mes sœurs, je tiens à exprimer toute mon affection et ma profonde gratitude pour leur soutien, leur présence et leurs encouragements constants, qui m'ont accompagné et motivé tout au long de mon parcours.}\\[0.5cm]
+
+\textit{À mes amis, pour leur amitié sincère et leur soutien indéfectible tout au long de mon parcours.}\\[0.5cm]
+
+\textit{À mon encadrant, pour sa guidance, sa disponibilité et sa patience précieuses durant la réalisation de ce projet.}\\[0.5cm]
+
+\textit{À mes professeurs, pour le savoir qu'ils m'ont transmis et pour la qualité de leur enseignement tout au long de mes études.}
+\end{center}
+
+%=====================================================
+% REMERCIEMENTS
+%=====================================================
+\chapter*{Remerciements}
+\addcontentsline{toc}{chapter}{Remerciements}
+
+Je tiens à exprimer ma profonde gratitude envers toutes les personnes qui ont contribué de près ou de loin à la réalisation de ce projet. Leur accompagnement, leurs conseils et leur soutien constant ont été déterminants tout au long de ce travail et m'ont permis d'avancer avec confiance à chaque étape.
+
+Je tiens à exprimer toute ma gratitude à M. Adel Bouazra, mon encadrant, pour sa patience, sa disponibilité et la qualité de ses conseils tout au long de la réalisation de ce projet. Son accompagnement et son expertise ont été d'une aide précieuse à chaque étape de ce travail.
+
+Je tiens également à exprimer ma sincère reconnaissance à l'ensemble de mes professeurs de l'Institut Supérieur d'Informatique et des Technologies de Communication, pour leur accompagnement, leur disponibilité ainsi que leurs encouragements tout au long de mes années d'études, qui ont grandement contribué à ma formation et à mon évolution académique.
+
+J'adresse mes remerciements les plus sincères aux membres du jury qui me font l'honneur d'évaluer ce travail. Leur attention, leur temps et leurs remarques contribueront à en enrichir la qualité et à en améliorer la portée.
+
+%=====================================================
+% TABLE DES MATIERES
+%=====================================================
+\tableofcontents
+
+%=====================================================
+% LISTE DES TABLEAUX / FIGURES (sautées en compilation rapide)
+%=====================================================
+\iffastcompile
+  \typeout{*** Mode compilation rapide : listes figures/tableaux omises ***}
+\else
+\listoftables
+\addcontentsline{toc}{chapter}{Liste des tableaux}
+
+\listoffigures
+\addcontentsline{toc}{chapter}{Liste des figures}
+\fi
+
+%=====================================================
+% INTRODUCTION GENERALE
+%=====================================================
+\chapter*{Introduction Générale}
+\addcontentsline{toc}{chapter}{Introduction Générale}
+
+La transformation numérique du secteur sportif constitue aujourd'hui l'un des axes d'innovation les plus dynamiques, portée par des attentes croissantes en matière de suivi personnalisé, de prévention des blessures et d'optimisation de la performance. Les établissements sportifs, tout comme les pratiquants eux-mêmes, ressentent un besoin réel de solutions technologiques capables de centraliser la gestion de leurs activités et d'en extraire une valeur analytique concrète.
+
+C'est dans cette perspective que s'inscrit le présent projet de fin d'études, intitulé \textbf{Smart Gym}, dont l'ambition est de concevoir et de développer une plateforme mobile intelligente dédiée à la gestion et à l'analyse des activités sportives. Plus qu'un simple outil de gestion, Smart Gym se positionne comme un écosystème numérique complet, articulé autour de trois profils d'utilisateurs aux rôles complémentaires, et enrichi par un moteur d'intelligence artificielle capable de générer des prédictions personnalisées à partir des données d'entraînement.
+
+L'intelligence artificielle constitue le cœur de la valeur ajoutée du projet. À l'issue de chaque séance, le système analyse automatiquement les données collectées afin d'estimer le niveau de fatigue du sportif, d'évaluer le risque de blessure et de détecter d'éventuelles situations de surcharge musculaire. Ces prédictions permettent d'adapter l'effort de manière proactive et d'instaurer une pratique sportive à la fois plus performante et plus sécurisée. Le modèle bénéficie par ailleurs d'un mécanisme d'amélioration continue, alimenté par les retours des coachs et les cycles de réentraînement supervisés, ce qui lui confère une capacité d'adaptation progressive aux profils individuels.
+
+En centralisant au sein d'une seule plateforme la gestion administrative, le suivi coaching et l'analyse prédictive, Smart Gym s'inscrit pleinement dans une démarche d'innovation et de transformation digitale du secteur sportif, en répondant aux besoins concrets de ses différents acteurs par une solution cohérente, intelligente et évolutive.
+
+Ce rapport est structuré en quatre chapitres. Le premier chapitre pose le cadre général du projet, présente la problématique et effectue une étude de l'existant. Le deuxième chapitre est consacré à l'analyse et à la spécification des besoins fonctionnels et non fonctionnels du système. Le troisième chapitre détaille la conception architecturale et la modélisation UML de l'application. Le quatrième chapitre décrit la phase de réalisation, les choix technologiques retenus ainsi que les principaux résultats obtenus. Le rapport s'achève par une conclusion générale synthétisant les apports du projet et ouvrant sur des perspectives d'évolution.
+
+%=====================================================
+% CHAPITRE I
+%=====================================================
+\chapter{Cadre général du projet}
+
+\section{Introduction}
+
+Ce premier chapitre pose les bases de notre travail en présentant les éléments fondamentaux du projet. Nous commençons par introduire le contexte général dans lequel s'inscrit ce travail ainsi que le cadre du stage de fin d'études et les enjeux liés au domaine concerné. Ensuite, nous définissons les principaux objectifs que nous cherchons à atteindre à travers cette étude et ce développement. Enfin, nous analysons les solutions existantes afin de mettre en évidence leurs limites et de mieux orienter notre approche pour répondre de manière efficace aux besoins identifiés.
+
+\section{Organisme d'accueil}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=4cm]{image1.jpeg}
+\caption{Logo ISITCom Sousse}
+\end{figure}
+
+L'Institut Supérieur d'Informatique et des Technologies de Communication (ISITCom Sousse) est un établissement d'enseignement supérieur situé à Sousse, en Tunisie. Il est spécialisé dans les domaines des technologies de l'information et de la communication. L'institut propose des formations académiques orientées vers plusieurs spécialités telles que le génie logiciel, les réseaux informatiques, la cybersécurité, le développement web, les systèmes d'information ainsi que la gestion de projets informatiques. ISITCom met également l'accent sur la recherche scientifique et l'innovation technologique, tout en offrant un environnement d'apprentissage moderne et dynamique afin de former des professionnels compétents et prêts pour le marché du travail.
+
+\section{Présentation du projet}
+
+\subsection{Problématique}
+
+La gestion des activités au sein d'un établissement sportif soulève des défis considérables en termes de suivi, de coordination et de performance. Actuellement, les processus liés à la gestion des membres, des abonnements et du suivi des entraînements sont souvent fragmentés et peu automatisés, ce qui engendre des inefficacités opérationnelles et une expérience utilisateur limitée. Par ailleurs, l'absence d'une plateforme centralisée réunissant les différents acteurs rend difficile la coordination des activités et prive l'établissement d'une vision globale et cohérente de son fonctionnement :
+\begin{itemize}
+  \item l'administrateur ;
+  \item les coachs ;
+  \item les membres.
+\end{itemize}
+
+Au-delà de la gestion administrative, le suivi de la progression physique des sportifs reste largement empirique, reposant sur des observations subjectives et dépourvu de tout mécanisme d'analyse prédictive. Cette lacune expose les pratiquants à des risques réels de surcharge musculaire, de fatigue excessive et de blessures liées à une mauvaise gestion de l'effort, sans que le coach ni le membre ne disposent d'outils fiables pour anticiper ces situations.
+
+Il devient donc indispensable de concevoir une solution mobile intelligente et intégrée, capable de centraliser la gestion de l'établissement sportif tout en exploitant l'intelligence artificielle pour analyser les données d'entraînement, prédire les risques physiques et fournir des recommandations personnalisées, contribuant ainsi à améliorer la performance des sportifs, la qualité du suivi coaching et l'efficacité globale de la structure.
+
+\subsection{Étude de l'existant}
+
+Avant de concevoir Smart Gym, il est nécessaire d'examiner les solutions existantes sur le marché afin d'identifier leurs apports et leurs limites. Trois applications représentatives ont été retenues : Mindbody, Trainerize et MyFitnessPal.
+
+\textbf{Mindbody} est une plateforme de gestion destinée aux établissements sportifs \cite{mindbody}. Elle couvre la gestion des réservations, des abonnements et des paiements, mais reste entièrement orientée vers l'administration et ne propose aucun suivi personnalisé des entraînements.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=4cm]{mind.png}
+\caption{Logo Mindbody}
+\end{figure}
+
+\textbf{Trainerize} est un outil dédié aux coachs, permettant de créer des programmes d'entraînement et de communiquer avec les membres \cite{trainerize}. Elle offre une bonne interaction coach-membre, mais ne dispose d'aucune fonctionnalité de gestion administrative ni d'analyse intelligente des données.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=4cm]{tran.png}
+\caption{Logo Trainerize}
+\end{figure}
+
+\textbf{MyFitnessPal} se concentre sur le suivi nutritionnel et la journalisation des activités physiques \cite{myfitnesspal}. Très populaire auprès des sportifs individuels, elle ne propose ni gestion d'établissement, ni interface coach, ni aucune forme de prédiction basée sur l'intelligence artificielle.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=4cm]{myfit.png}
+\caption{Logo MyFitnessPal}
+\end{figure}
+
+\subsubsection{Analyse de l'existant}
+
+L'examen de ces solutions révèle que chacune excelle dans un domaine précis, mais qu'aucune ne propose une approche complète et intégrée. Mindbody est efficace sur le plan administratif, Trainerize sur le lien coach-membre, et MyFitnessPal sur le suivi individuel. Cependant, elles fonctionnent de manière cloisonnée et ne permettent pas de réunir l'ensemble des acteurs au sein d'une plateforme unique.
+
+La lacune la plus critique commune à ces trois outils est l'absence totale d'intelligence artificielle. Aucune n'est capable d'analyser automatiquement une séance pour détecter un état de fatigue, évaluer un risque de blessure ou alerter sur une surcharge musculaire. Le suivi reste purement descriptif, sans capacité d'anticipation ni de recommandation proactive.
+
+\subsubsection{Critères d'évaluation}
+
+Pour positionner Smart Gym par rapport aux solutions existantes, une grille de critères a été définie en cohérence avec les besoins identifiés du projet.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Critère} & \textbf{Mindbody} & \textbf{Trainerize} & \textbf{MyFitnessPal} & \textbf{Smart Gym} \\
+\hline
+Gestion multi-acteurs         & \textcolor{green}{\checkmark} & \textcolor{red}{$\times$}     & \textcolor{red}{$\times$}     & \textcolor{green}{\checkmark} \\
+\hline
+Gestion abonnements & \textcolor{green}{\checkmark} & \textcolor{red}{$\times$}     & \textcolor{red}{$\times$}     & \textcolor{green}{\checkmark} \\
+\hline
+Suivi des séances             & \textcolor{red}{$\times$}     & \textcolor{green}{\checkmark} & \textcolor{green}{\checkmark} & \textcolor{green}{\checkmark} \\
+\hline
+Messagerie temps réel         & \textcolor{red}{$\times$}     & \textcolor{green}{\checkmark} & \textcolor{red}{$\times$}     & \textcolor{green}{\checkmark} \\
+\hline
+Prédiction IA                 & \textcolor{red}{$\times$}     & \textcolor{red}{$\times$}     & \textcolor{red}{$\times$}     & \textcolor{green}{\checkmark} \\
+\hline
+Récupération musculaire       & \textcolor{red}{$\times$}     & \textcolor{red}{$\times$}     & \textcolor{red}{$\times$}     & \textcolor{green}{\checkmark} \\
+\hline
+Plans d'entraînement          & \textcolor{red}{$\times$}     & \textcolor{green}{\checkmark} & \textcolor{red}{$\times$}     & \textcolor{green}{\checkmark} \\
+\hline
+Tableau de bord statistique   & \textcolor{green}{\checkmark} & \textcolor{red}{$\times$}     & \textcolor{red}{$\times$}     & \textcolor{green}{\checkmark} \\
+\hline
+\end{tabular}
+\caption{Tableau comparatif des solutions existantes}
+\label{tab:comparatif}
+\end{table}
+
+Ce tableau met clairement en évidence que Smart Gym est la seule solution à couvrir l'intégralité des critères identifiés, notamment grâce à l'intégration de l'intelligence artificielle, absente de toutes les solutions concurrentes analysées.
+
+\subsubsection{Solution proposée}
+
+L'analyse comparative confirme qu'aucune solution existante ne répond de manière globale aux besoins d'un établissement sportif moderne. Smart Gym a été conçu pour combler ces lacunes en proposant une plateforme mobile unifiée, centralisant la gestion administrative, le suivi coaching et l'analyse prédictive au sein d'un seul écosystème.
+
+La valeur ajoutée principale de Smart Gym réside dans son moteur d'intelligence artificielle, capable de générer automatiquement après chaque séance des prédictions sur la fatigue, le risque de blessure et la surcharge musculaire, au bénéfice à la fois du membre et du coach. Le modèle s'améliore en continu grâce à un mécanisme de feedback et de réentraînement supervisé.
+
+Smart Gym constitue ainsi une réponse complète et innovante, pensée pour améliorer la performance des sportifs, faciliter le travail des coachs et optimiser la gestion des établissements sportifs grâce à une approche intelligente et intégrée.
+
+\section{Méthodologie de travail adoptée}
+
+Dans le but d'optimiser le processus de développement d'un projet, tout en garantissant la qualité, la fiabilité et la cohérence des livrables, il est primordial d'adopter une méthodologie de gestion et de suivi adaptée. Dans cette perspective, nous avons retenu la méthodologie Agile Scrum. Cette approche repose sur un cycle de développement itératif et incrémental, offrant une meilleure adaptabilité aux changements ainsi qu'un suivi continu et structuré de l'avancement du projet tout au long de son cycle de vie.
+
+\subsection{Scrum}
+
+La méthode Scrum, largement considérée comme la méthode agile la plus populaire et la plus utilisée, est particulièrement bien adaptée aux projets logiciels. Elle permet aux développeurs de répondre efficacement aux besoins du marché, en évitant le développement de fonctionnalités inutiles. Scrum repose sur des itérations courtes appelées \textit{sprints}, d'une durée de deux à quatre semaines, facilitant ainsi une adaptation rapide et continue aux exigences changeantes du projet \cite{scrum}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=10cm]{image300.png}
+\caption{Méthode Scrum}
+\end{figure}
+
+\subsection{Avantages de la méthode Scrum}
+
+Afin d'optimiser le processus de développement de notre projet, tout en garantissant la qualité, la fiabilité et la performance des résultats, nous avons adopté la méthodologie Agile Scrum. Cette approche présente plusieurs avantages majeurs par rapport aux méthodes traditionnelles, notamment dans le cadre du développement d'une application mobile dédiée à la gestion intelligente d'une salle de sport~: livraisons fréquentes de valeur, adaptation continue aux retours des utilisateurs, visibilité permanente sur l'avancement et réduction des risques grâce aux itérations courtes.
+
+\subsection{Répartition des rôles dans Scrum}
+
+L'équipe Scrum se compose de trois rôles différents, chacun essentiel au bon fonctionnement du processus Scrum :
+
+\begin{itemize}
+  \item \textbf{Product Owner :} Responsable de la définition des besoins, de la modélisation du produit et de la priorisation des fonctionnalités à développer.
+  \item \textbf{Scrum Master :} Chargé de superviser le respect de la méthodologie Scrum et de faciliter le travail de l'équipe en éliminant les obstacles, ce qui optimise la capacité de production de l'équipe.
+  \item \textbf{Équipe de développement :} Groupe de développeurs chargé de réaliser les user stories au cours des itérations.
+\end{itemize}
+
+\subsection{Les artefacts de Scrum}
+
+\begin{itemize}
+  \item \textbf{Product Backlog :} Répartition du projet en un ensemble de fonctionnalités à développer.
+  \item \textbf{Sprint Backlog :} Liste des fonctionnalités à développer durant une période de sprint, classées par priorité et état d'avancement.
+  \item \textbf{Incrément :} Produit partiel, livré et fonctionnel, résultant de chaque sprint.
+\end{itemize}
+
+\subsection{Cérémonies de Scrum}
+
+\begin{itemize}
+  \item \textbf{Sprint Planning :} Au début de chaque sprint, une réunion est organisée entre l'équipe de développement et le Product Owner afin de définir les objectifs du sprint et de sélectionner les fonctionnalités prioritaires issues du Product Backlog, constituant ainsi le Sprint Backlog.
+  \item \textbf{Daily Scrum :} Réunion quotidienne d'environ 15 minutes centrée sur le suivi de l'avancement. Chaque membre de l'équipe y répond à trois questions : qu'ai-je réalisé depuis la dernière réunion ? que vais-je faire aujourd'hui ? quels obstacles rencontrés peuvent freiner ma progression ?
+  \item \textbf{Sprint Review :} Réunion tenue à la fin de chaque sprint permettant de présenter l'incrément du produit aux parties prenantes, afin de recueillir leurs retours et valider les fonctionnalités développées.
+  \item \textbf{Sprint Rétrospective :} Réunion réalisée après la Sprint Review, durant laquelle l'équipe de développement analyse le déroulement du sprint et identifie des axes d'amélioration pour les itérations futures.
+\end{itemize}
+
+\section{Conclusion}
+
+Ce chapitre a présenté le contexte du projet, l'organisme d'accueil et une étude comparative des solutions existantes, mettant en évidence l'absence d'IA chez les concurrents analysés. Smart Gym y répond par une plateforme unifiée pour l'administration, le coaching et l'analyse prédictive. Enfin, nous avons détaillé la méthodologie de travail adoptée, basée sur la méthode Agile Scrum. Le chapitre suivant formalise les besoins et la planification du produit.
+
+%=====================================================
+% CHAPITRE II
+%=====================================================
+\chapter{Analyse et spécification des besoins}
+
+\section{Introduction}
+
+Ce chapitre présente l'analyse et la spécification des besoins de l'application développée. Il a pour objectif d'identifier les différents acteurs intervenant dans le système ainsi que leurs besoins fonctionnels et non fonctionnels. Cette étape permet de mieux comprendre le fonctionnement attendu de l'application et de définir les principales fonctionnalités à implémenter. Nous présenterons également les diagrammes de cas d'utilisation, le langage de modélisation UML, ainsi que l'intégration des modèles d'intelligence artificielle et l'organisation du projet selon la méthodologie Scrum.
+
+\section{Identification des acteurs}
+
+\begin{itemize}
+  \item \textbf{L'administrateur :} Responsable de la gestion globale de la salle de sport. Il crée les comptes membres en leur assignant un coach responsable, gère les coachs, les offres d'abonnement, les exercices, les templates de plans d'entraînement, la messagerie et les statistiques. Il supervise le modèle d'intelligence artificielle et peut déclencher son réentraînement.
+  \item \textbf{Le coach :} Professionnel du sport chargé du suivi des membres qui lui sont explicitement assignés (roster). Il consulte les prédictions IA, soumet des feedbacks, \textbf{assigne directement} des programmes d'entraînement (standards ou personnalisés) à ses membres, et communique avec ses membres et l'administrateur.
+  \item \textbf{Le membre :} Adhérent dont le compte est créé par l'administrateur. Il se connecte sans inscription publique, peut réinitialiser son mot de passe de façon sécurisée, enregistre ses séances via un assistant guidé, consulte les analyses IA et la récupération musculaire, consulte son plan actif (assigné par le coach ou choisi dans le catalogue), ses notifications et sa déconnexion depuis l'en-tête, et communique avec son coach et l'administration.
+\end{itemize}
+
+\section{Besoins fonctionnels}
+
+\subsection*{L'administrateur}
+\begin{itemize}
+  \item \textbf{S'authentifier :} S'authentifier avec un identifiant et un mot de passe.
+  \item \textbf{Gérer membres :} Consulter la liste des membres et visualiser leurs informations, créer, modifier et supprimer un compte membre.
+  \item \textbf{Gérer coaches :} Créer un compte coach, modifier ses informations et supprimer un compte coach.
+  \item \textbf{Gérer plans abonnement :} Créer, modifier et supprimer des plans personnalisés (nom, prix, durée, couleur, emoji) et activer ou désactiver les plans standards.
+  \item \textbf{Gérer abonnements des membres :} Créer, modifier, activer, suspendre, annuler ou supprimer un abonnement. Gérer les renouvellements, prolongations et l'attribution d'un plan du catalogue (standards et personnalisés) à la création ou en cours de vie du membre.
+  \item \textbf{Gérer exercices :} Après sélection du muscle ciblé, créer, modifier et supprimer des exercices (nom, muscles secondaires, description, URL vidéo).
+  \item \textbf{Gérer messagerie directe :} Consulter les conversations individuelles avec les membres et les coachs. Envoyer et recevoir des messages en temps réel.
+  \item \textbf{Gérer messagerie broadcast :} Diffuser un message à tous les membres, à tous les coachs ou aux deux groupes. Consulter l'historique des messages envoyés.
+  \item \textbf{Consulter tableau de bord et statistiques :} Visualiser les indicateurs globaux du système (nombre de membres et coachs, répartition des membres, répartition des plans d'abonnement, statistiques d'abonnements).
+  \item \textbf{Gérer les statistiques IA :} Consulter les performances globales du modèle d'intelligence artificielle :
+  \begin{itemize}
+    \item taux de précision des prédictions de fatigue et de blessure ;
+    \item nombre de corrections enregistrées ;
+    \item feedbacks disponibles pour le prochain réentraînement ;
+    \item historique des réentraînements passés.
+  \end{itemize}
+  \item \textbf{Déclencher le réentraînement IA :} Lancer le processus de réentraînement du modèle d'intelligence artificielle lorsque le seuil de feedbacks requis est atteint.
+  \item \textbf{Gérer les plans d'entraînement :} Créer, modifier, activer ou désactiver des templates de programmes hebdomadaires. Consulter en lecture seule les assignations actives (plans standards ou personnalisés assignés par les coaches ou choisis par les membres).
+  \item \textbf{Activer ou désactiver un coach :} Suspendre ou réactiver l'accès d'un compte coach ; la liste affiche le nombre de membres assignés à chaque coach.
+\end{itemize}
+
+\subsection*{Le coach}
+\begin{itemize}
+  \item \textbf{S'authentifier :} S'authentifier avec un identifiant et un mot de passe.
+  \item \textbf{Suivre les membres assignés :} Consulter uniquement les membres dont il est le coach responsable, enrichis par des prédictions IA (fatigue, risque de blessure, surcharge) et alertes visuelles.
+  \item \textbf{Consulter le détail d'un membre :} Accéder aux informations du membre (profil \textit{Mes infos}, conditions médicales, plan assigné), à l'historique des séances et aux prédictions IA.
+  \item \textbf{Soumettre un feedback IA :} Donner un retour sur les prédictions d'intelligence artificielle pour les séances des \textbf{membres de son roster uniquement}, afin d'améliorer le modèle.
+  \item \textbf{Communiquer avec les membres :} Envoyer et recevoir des messages en temps réel.
+  \item \textbf{Communiquer avec l'administrateur :} Échanger directement avec l'administrateur via la messagerie.
+  \item \textbf{Consulter les statistiques IA :} Visualiser les performances des prédictions d'IA \textbf{limitées aux membres assignés} : taux de précision fatigue et blessure, statistiques par membre et corrections récentes.
+  \item \textbf{Consulter son profil :} Consulter ses informations personnelles.
+  \item \textbf{Assigner un plan d'entraînement :} Attribuer directement à un membre de son roster un plan standard du catalogue ou un plan personnalisé (actif immédiatement).
+\end{itemize}
+
+\subsection*{Le membre}
+\begin{itemize}
+  \item \textbf{S'authentifier :} Se connecter avec \textbf{email ou nom d'utilisateur} et mot de passe.
+  \item \textbf{Réinitialiser le mot de passe :} Depuis l'écran de connexion, accéder au lien «Mot de passe oublié» \textbf{uniquement si l'identifiant est reconnu et que le mot de passe est incorrect}, puis saisir le téléphone enregistré et un nouveau mot de passe.
+  \item \textbf{Se déconnecter :} Quitter la session depuis l'icône de déconnexion de l'en-tête membre.
+  \item \textbf{Consulter le tableau de bord :} Vue d'accueil réorganisée : abonnement et jours restants, \textbf{plan d'entraînement actif} et suggestion du jour, indicateur de repos musculaire, série de séances (\textit{streak}), dernière séance et bloc IA (avec message explicatif si aucune séance). Alerte si l'abonnement expire bientôt.
+  \item \textbf{Enregistrer une nouvelle séance :} Lancement via un assistant (\textit{session launcher}) ; si un plan d'entraînement est actif, les muscles du jour peuvent être pré-remplis, sinon le membre choisit lui-même les groupes musculaires travaillés. Le membre consulte la \textbf{bibliothèque d'exercices} par muscle, saisit charges/répétitions, durée, douleur, échauffement et cardio. Analyse IA générée à la validation.
+  \item \textbf{Consulter l'historique des séances :} Le membre parcourt la liste complète de ses séances passées avec pour chacune les détails de l'entraînement et les résultats de l'analyse IA associée.
+  \item \textbf{Consulter l'analyse IA d'une séance :} Le membre consulte les prédictions générées par l'intelligence artificielle après une séance, incluant le niveau de fatigue, le risque de blessure et l'analyse de surcharge avec les alertes de progression trop rapide des charges.
+  \item \textbf{Consulter la récupération musculaire :} Le membre accède à un suivi détaillé de l'état de récupération de chaque muscle travaillé, indiquant s'il est prêt à l'entraînement, en cours de récupération ou en phase critique, avec le temps restant avant de pouvoir le retravailler et une recommandation d'entraînement pour la journée.
+  \item \textbf{Gérer la messagerie avec le coach :} Le membre échange des messages en temps réel avec son coach dans un fil de conversation dédié et est notifié des messages non lus via un badge visible dans la navigation.
+  \item \textbf{Gérer la messagerie avec l'administration :} Le membre contacte le support de la salle de sport dans un fil de conversation séparé et est notifié des réponses non lues via un badge visible dans la navigation.
+  \item \textbf{Gérer son profil :} Le membre consulte ses informations personnelles. Il peut modifier son objectif sportif, son niveau, ses habitudes alimentaires et ses informations de santé incluant le sommeil, le stress, les douleurs chroniques et les antécédents médicaux. Ces données enrichissent la précision des prédictions IA.
+  \item \textbf{Consulter son abonnement :} Le membre visualise les détails de son abonnement actif avec le type, le statut et le nombre de jours restants, ainsi que l'historique complet de ses abonnements précédents.
+  \item \textbf{Consulter les offres d'abonnement :} Depuis le profil, parcourir le catalogue des formules proposées par la salle ; notification en cas de nouvelle offre.
+  \item \textbf{Consulter les plans d'entraînement :} Consulter le plan actif (assigné par le coach ou choisi dans le catalogue) et parcourir les programmes standards disponibles pour en adopter un librement (source \texttt{SELF}).
+  \item \textbf{Consulter les notifications :} Centre de notifications avec \textbf{regroupement par thème} (abonnement, messages, profil, récupération) et navigation vers l'écran concerné au clic.
+\end{itemize}
+
+\section{Diagramme de cas d'utilisation global}
+
+Ce diagramme illustre l'ensemble des fonctionnalités de l'application et les interactions entre les acteurs et le système :
+
+\clearpage
+\begin{figure}[H]
+\centering
+\usecasediagglobal{Diagramme de cas d'utilisation global.png}
+\caption{Diagramme de cas d'utilisation global}
+\end{figure}
+
+\section{Raffinement des cas d'utilisation}
+
+Les cas d'utilisation présentés ci-dessous ont été retenus pour leur importance métier et pour la mise en valeur du module d'intelligence artificielle. Chacun est décrit par un diagramme de raffinement et un tableau récapitulatif.
+
+\subsection{L'administrateur}
+
+\subsubsection{Raffinement du cas d'utilisation «Gérer membres»}
+
+L'administrateur consulte la liste des membres, crée un nouveau compte en lui assignant un coach responsable et un plan d'abonnement optionnel, modifie un profil (identité, coach, coordonnées) ou supprime un compte après confirmation.
+
+\begin{figure}[H]
+\centering
+\usecasediag{Gérer les membres.png}
+\caption{Diagramme de cas d'utilisation «Gérer membres»}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{4cm}|p{9cm}|}
+\hline
+Cas d'utilisation & «Gérer membres» \\
+\hline
+Acteur & Administrateur \\
+\hline
+Pré-condition & Administrateur authentifié \\
+\hline
+Post-condition & Compte membre créé, profil mis à jour ou compte supprimé \\
+\hline
+Scénario nominal & 1. Accès à «Membres» et affichage de la liste \newline 2. Création (coach + plan optionnel), modification ou suppression après confirmation \\
+\hline
+Scénario alternatif & Données invalides ou déjà utilisées : message d'erreur \\
+\hline
+\end{tabular}
+\caption{Description du cas d'utilisation «Gérer membres»}
+\end{table}
+
+\subsubsection{Raffinement du cas d'utilisation «Gérer coaches»}
+
+L'administrateur peut créer un nouveau compte coach, modifier ses informations ou supprimer un coach existant.
+
+\begin{figure}[H]
+\centering
+\usecasediag{Gérer les coaches.png}
+\caption{Diagramme de cas d'utilisation «Gérer coaches»}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{4cm}|p{9cm}|}
+\hline
+Cas d'utilisation & «Gérer coaches» \\
+\hline
+Acteur & Administrateur \\
+\hline
+Pré-condition & Administrateur authentifié \\
+\hline
+Post-condition & Compte coach créé, modifié, activé/désactivé ou supprimé \\
+\hline
+Scénario nominal & 1. Accès à «Coaches» et affichage de la liste \newline 2. Création, modification, activation/désactivation ou suppression \newline 3. Enregistrement et mise à jour de la liste \\
+\hline
+Scénario alternatif & 1. Identifiant ou e-mail déjà utilisé : message d'erreur \newline 2. Impossible d'afficher ou d'enregistrer : message d'erreur \\
+\hline
+\end{tabular}
+\caption{Description du cas d'utilisation «Gérer coaches»}
+\end{table}
+
+\subsubsection{Raffinement du cas d'utilisation «Consulter tableau de bord et statistiques»}
+
+L'administrateur visualise les indicateurs globaux du système depuis son tableau de bord.
+
+\begin{figure}[H]
+\centering
+\usecasediag{Diagramme de cas d'utilisationConsulter le tableau de bord et statistiques.png}
+\caption{Diagramme de cas d'utilisation «Consulter tableau de bord et statistiques»}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{4cm}|p{9cm}|}
+\hline
+Cas d'utilisation & «Consulter tableau de bord et statistiques» \\
+\hline
+Acteur & Administrateur \\
+\hline
+Pré-condition & Administrateur authentifié \\
+\hline
+Post-condition & Néant \\
+\hline
+Scénario nominal & 1. L'administrateur ouvre le tableau de bord \newline 2. Les indicateurs (membres, coachs, abonnements) et les graphiques s'affichent \newline 3. L'administrateur consulte les données \\
+\hline
+Scénario alternatif & Les indicateurs ne s'affichent pas : message d'erreur et bouton «Réessayer» \\
+\hline
+\end{tabular}
+\caption{Description du cas d'utilisation «Consulter tableau de bord et statistiques»}
+\end{table}
+
+\subsubsection{Raffinement du cas d'utilisation «Gérer les plans d'entraînement»}
+
+L'administrateur gère le catalogue de templates (CRUD, activation) et consulte les assignations actives chez les membres. Il n'assigne plus directement un plan depuis cet écran.
+
+\begin{figure}[H]
+\centering
+\usecasediag{Gérer les plans d'entraînement.png}
+\caption{Diagramme de cas d'utilisation «Gérer les plans d'entraînement» (catalogue admin)}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{4cm}|p{9cm}|}
+\hline
+Cas d'utilisation & «Gérer les plans d'entraînement» \\
+\hline
+Acteur & Administrateur \\
+\hline
+Pré-condition & Administrateur authentifié \\
+\hline
+Post-condition & Template créé/modifié/activé/désactivé, ou vue des assignations mise à jour \\
+\hline
+Scénario nominal & 1. L'administrateur ouvre «Plans d'entraînement» \newline 2. Onglet \textit{Catalogue} : il crée ou modifie un plan (nom, niveau, jours par semaine, séances) \newline 3. Onglet \textit{Assignations} : il consulte les plans actifs par membre (standard ou personnalisé, assigné par le coach ou par le membre) \newline 4. La liste ou le formulaire se met à jour après enregistrement \\
+\hline
+Scénario alternatif & 1. Planning incomplet ou invalide : message d'erreur \newline 2. Catalogue vide : invitation à créer un plan \newline 3. Données non affichées : message d'erreur et actualisation \\
+\hline
+\end{tabular}
+\caption{Description du cas d'utilisation «Gérer les plans d'entraînement»}
+\end{table}
+
+\subsubsection{Raffinement du cas d'utilisation «Gérer les statistiques IA»}
+
+L'administrateur consulte les performances globales des modèles d'intelligence artificielle depuis un écran dédié à deux onglets.
+
+\begin{figure}[H]
+\centering
+\usecasediag{Gérer les statistiques IA.png}
+\caption{Diagramme de cas d'utilisation «Gérer les statistiques IA»}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{4cm}|p{9cm}|}
+\hline
+Cas d'utilisation & «Gérer les statistiques IA» \\
+\hline
+Acteur & Administrateur \\
+\hline
+Pré-condition & Administrateur authentifié \\
+\hline
+Post-condition & Les indicateurs de performance des modèles IA sont affichés \\
+\hline
+Scénario nominal & 1. L'administrateur ouvre «Intelligence artificielle» \newline 2. L'onglet «Performances» affiche les taux de précision (fatigue, blessure), le nombre de corrections et les retours coach disponibles \newline 3. L'administrateur consulte ces indicateurs \\
+\hline
+Scénario alternatif & Indicateurs vides ou message d'erreur ; l'administrateur peut actualiser \\
+\hline
+\end{tabular}
+\caption{Description du cas d'utilisation «Gérer les statistiques IA»}
+\end{table}
+
+\subsubsection{Raffinement du cas d'utilisation «Déclencher le réentraînement IA»}
+
+L'administrateur lance le réentraînement des modèles lorsque le seuil de feedbacks coach est atteint.
+
+\begin{figure}[H]
+\centering
+\usecasediag{Déclencher le réentraînement IA.png}
+\caption{Diagramme de cas d'utilisation «Déclencher le réentraînement IA»}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{4cm}|p{9cm}|}
+\hline
+Cas d'utilisation & «Déclencher le réentraînement IA» \\
+\hline
+Acteur & Administrateur \\
+\hline
+Pré-condition & Administrateur authentifié ; assez de retours coach pour autoriser le réentraînement \\
+\hline
+Post-condition & Réentraînement lancé ; l'historique affiche le succès ou l'échec \\
+\hline
+Scénario nominal & 1. L'administrateur ouvre l'onglet «Réentraînement» \newline 2. La progression (retours reçus / minimum) et l'historique s'affichent \newline 3. Il appuie sur «Déclencher le réentraînement» et confirme \newline 4. Un message de succès s'affiche et l'historique se met à jour \\
+\hline
+Scénario alternatif & 1. Minimum non atteint : bouton désactivé et message explicatif \newline 2. Annulation à la confirmation : aucun changement \newline 3. Échec : message d'erreur et ligne d'échec dans l'historique \\
+\hline
+\end{tabular}
+\caption{Description du cas d'utilisation «Déclencher le réentraînement IA»}
+\end{table}
+
+\subsection{Le coach}
+
+\subsubsection{Raffinement du cas d'utilisation «Suivre les membres assignés»}
+
+Le coach consulte la liste de ses membres assignés, avec les indicateurs IA et les alertes visuelles.
+
+\begin{figure}[H]
+\centering
+\usecasediag{Suivre les membres assignés.png}
+\caption{Diagramme de cas d'utilisation «Suivre les membres assignés»}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{4cm}|p{9cm}|}
+\hline
+Cas d'utilisation & «Suivre les membres assignés» \\
+\hline
+Acteur & Coach \\
+\hline
+Pré-condition & Coach authentifié et au moins un membre lui est assigné dans le système \\
+\hline
+Post-condition & La liste des membres assignés est affichée avec les prédictions IA et les alertes visuelles \\
+\hline
+Scénario nominal & 1. Le coach ouvre «Membres» \newline 2. La liste de ses membres s'affiche avec badges fatigue, blessure et surcharge \newline 3. Les membres à risque apparaissent en tête \newline 4. Le coach consulte la liste ou ouvre une fiche \\
+\hline
+Scénario alternatif & 1. Aucun membre : message «Aucun membre assigné» \newline 2. Indicateurs IA absents : liste sans badges \\
+\hline
+\end{tabular}
+\caption{Description du cas d'utilisation «Suivre les membres assignés»}
+\end{table}
+
+\subsubsection{Raffinement du cas d'utilisation «Consulter le détail d'un membre»}
+
+Le coach accède à la fiche d'un membre assigné : profil (\textit{Mes infos}), conditions médicales, plan d'entraînement actif, historique des séances, prédictions IA et progression des charges.
+
+\begin{figure}[H]
+\centering
+\usecasediag{Consulter le détail d'un membre.png}
+\caption{Diagramme de cas d'utilisation «Consulter le détail d'un membre»}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{4cm}|p{9cm}|}
+\hline
+Cas d'utilisation & «Consulter le détail d'un membre» \\
+\hline
+Acteur & Coach \\
+\hline
+Pré-condition & Coach authentifié ; le membre fait partie de sa liste \\
+\hline
+Post-condition & La fiche complète du membre est affichée \\
+\hline
+Scénario nominal & 1. Le coach choisit un membre dans «Membres» \newline 2. La fiche affiche profil, plan actif, séances passées, indicateurs IA et progression des charges \newline 3. Le coach parcourt les onglets et les détails \\
+\hline
+Scénario alternatif & 1. Aucune séance : message invitant à attendre des enregistrements \newline 2. Indicateurs IA manquants sur une séance : séance visible sans badges \\
+\hline
+\end{tabular}
+\caption{Description du cas d'utilisation «Consulter le détail d'un membre»}
+\end{table}
+
+\subsubsection{Raffinement du cas d'utilisation «Soumettre un feedback IA»}
+
+Le coach donne un retour sur les prédictions d'intelligence artificielle pour une séance afin d'améliorer le modèle.
+
+\begin{figure}[H]
+\centering
+\usecasediag{Soumettre un feedback IA.png}
+\caption{Diagramme de cas d'utilisation «Soumettre un feedback IA»}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{4cm}|p{9cm}|}
+\hline
+Cas d'utilisation & «Soumettre un feedback IA» \\
+\hline
+Acteur & Coach \\
+\hline
+Pré-condition & Coach authentifié ; membre assigné ; prédiction IA disponible pour la séance \\
+\hline
+Post-condition & Feedback enregistré pour le réentraînement futur \\
+\hline
+Scénario nominal & 1. Le coach ouvre la fiche d'un de ses membres \newline 2. Il consulte l'analyse IA d'une séance \newline 3. Il confirme ou corrige fatigue, blessure et surcharge \newline 4. Il attribue une note (1--5) et envoie \newline 5. Un message confirme l'enregistrement du retour \\
+\hline
+Scénario alternatif & 1. Membre non suivi par ce coach : accès impossible \newline 2. Envoi impossible : message d'erreur \newline 3. Retour déjà envoyé : modification possible \\
+\hline
+\end{tabular}
+\caption{Description du cas d'utilisation «Soumettre un feedback IA»}
+\end{table}
+
+\subsubsection{Raffinement du cas d'utilisation «Gérer les plans d'entraînement (coach)»}
+
+Le coach gère les plans de ses membres assignés : il peut \textbf{assigner} un plan (standard du catalogue ou personnalisé jour par jour), actif immédiatement chez le membre, ou \textbf{retirer} le plan actif d'un membre.
+
+\begin{figure}[H]
+\centering
+\usecasediag{Gérer les plans d'entraînement.png}
+\caption{Diagramme de cas d'utilisation «Gérer les plans d'entraînement (coach)»}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{4cm}|p{9cm}|}
+\hline
+Cas d'utilisation & «Gérer les plans d'entraînement des membres» \\
+\hline
+Acteur & Coach \\
+\hline
+Pré-condition & Coach authentifié ; membre assigné à ce coach \\
+\hline
+Post-condition & Plan actif visible chez le membre, ou plan retiré \\
+\hline
+Scénario nominal & 1. Le coach ouvre la fiche d'un membre assigné \newline 2a. \textit{Assigner} : il choisit un plan standard ou personnalisé, ajoute un message optionnel ; confirmation et plan visible pour le membre \newline 2b. \textit{Retirer} : il confirme ; le plan disparaît de la fiche et chez le membre \\
+\hline
+Scénario alternatif & 1. Membre non assigné : message d'erreur \newline 2. Plan incomplet ou indisponible : message d'erreur \newline 3. Action impossible : message d'erreur \\
+\hline
+\end{tabular}
+\caption{Description du cas d'utilisation «Gérer les plans d'entraînement (coach)»}
+\end{table}
+
+\subsection{Le membre}
+
+\subsubsection{Raffinement du cas d'utilisation «Enregistrer une nouvelle séance»}
+
+Le membre enregistre les détails d'une séance d'entraînement et reçoit une analyse IA.
+
+\begin{figure}[H]
+\centering
+\usecasediag{Enregistrer une nouvelle séance.png}
+\caption{Diagramme de cas d'utilisation «Enregistrer une nouvelle séance»}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{4cm}|p{9cm}|}
+\hline
+Cas d'utilisation & «Enregistrer une nouvelle séance» \\
+\hline
+Acteur & Membre \\
+\hline
+Pré-condition & Membre authentifié et possède un abonnement actif \\
+\hline
+Post-condition & La séance est enregistrée et une analyse IA est générée et affichée \\
+\hline
+Scénario nominal & 1. Le membre lance «Nouvelle séance» \newline 2. Avec un plan actif : muscles du jour déjà proposés \newline 3. Il choisit les muscles et les exercices dans la bibliothèque \newline 4. Il saisit charges, répétitions, durée, douleur, échauffement et cardio optionnel \newline 5. Il valide : la séance est enregistrée et l'analyse IA s'affiche \\
+\hline
+Scénario alternatif & 1. Analyse IA indisponible : séance enregistrée, message sans analyse \newline 2. Abonnement inactif : enregistrement impossible \newline 3. Jour de repos : avertissement ou «S'entraîner quand même» \\
+\hline
+\end{tabular}
+\caption{Description du cas d'utilisation «Enregistrer une nouvelle séance»}
+\end{table}
+
+\subsubsection{Raffinement du cas d'utilisation «Consulter l'analyse IA d'une séance»}
+
+Le membre consulte les prédictions de fatigue, de risque de blessure et d'analyse de surcharge générées après une séance.
+
+\begin{figure}[H]
+\centering
+\usecasediag{Consulter l'analyse IA d'une séance.png}
+\caption{Diagramme de cas d'utilisation «Consulter l'analyse IA d'une séance»}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{4cm}|p{9cm}|}
+\hline
+Cas d'utilisation & «Consulter l'analyse IA d'une séance» \\
+\hline
+Acteur & Membre \\
+\hline
+Pré-condition & Membre authentifié et a enregistré au moins une séance avec une analyse IA disponible \\
+\hline
+Post-condition & Les résultats de l'analyse IA sont affichés au membre \\
+\hline
+Scénario nominal & 1. Le membre ouvre l'analyse IA depuis l'accueil ou l'historique \newline 2. Il consulte fatigue, risque de blessure (avec niveau de confiance) et surcharge \newline 3. Les alertes de progression éventuelles s'affichent \\
+\hline
+Scénario alternatif & 1. Analyse indisponible : message explicatif \newline 2. Progression trop rapide : alerte par exercice \\
+\hline
+\end{tabular}
+\caption{Description du cas d'utilisation «Consulter l'analyse IA d'une séance»}
+\end{table}
+
+\subsubsection{Raffinement du cas d'utilisation «Consulter la récupération musculaire»}
+
+Le membre accède au suivi détaillé de l'état de récupération de chaque muscle travaillé.
+
+\begin{figure}[H]
+\centering
+\usecasediag{Consulter la récupération musculaire.png}
+\caption{Diagramme de cas d'utilisation «Consulter la récupération musculaire»}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{4cm}|p{9cm}|}
+\hline
+Cas d'utilisation & «Consulter la récupération musculaire» \\
+\hline
+Acteur & Membre \\
+\hline
+Pré-condition & Membre authentifié et a enregistré au moins une séance avec des exercices détaillés \\
+\hline
+Post-condition & Le statut de récupération de chaque muscle est affiché avec la recommandation du jour \\
+\hline
+Scénario nominal & 1. Le membre ouvre «Récupération musculaire» \newline 2. Chaque muscle affiche son statut (prêt, en récupération, critique) et le temps restant \newline 3. La recommandation du jour s'affiche en bas de l'écran \\
+\hline
+Scénario alternatif & 1. Pas assez de séances détaillées : message invitant à enregistrer des exercices \newline 2. Écran vide : message d'erreur \\
+\hline
+\end{tabular}
+\caption{Description du cas d'utilisation «Consulter la récupération musculaire»}
+\end{table}
+
+\section{Besoins non fonctionnels}
+
+\begin{itemize}
+  \item \textbf{Fiabilité :} en cas d'indisponibilité du microservice Python, le backend Java applique un \textbf{fallback heuristique} pour continuer à produire des prédictions de fatigue et de blessure. En échec réseau, les données déjà mises en cache (membres, séances, prédictions) sont restituées. L'authentification réessaie automatiquement jusqu'à \textbf{trois fois} en cas d'erreur serveur (5xx).
+
+  \item \textbf{Maintenabilité :} le backend respecte une architecture en couches (Controller, Service, Repository) ; le frontend Flutter sépare écrans, services et providers (Riverpod). Les paramètres du module IA sont centralisés côté Python (\texttt{multipliers.yml}) et reproduits côté Java pour l'enrichissement des réponses.
+
+  \item \textbf{Sécurité :} accès protégé par \textbf{JWT} (Spring Security \cite{springsecurity}) ; mots de passe hashés en \textbf{BCrypt}. Trois rôles : ADMIN, COACH et MEMBER, appliqués côté API et interface. Le coach n'interagit avec les membres de son \textbf{roster} pour le feedback IA et l'assignation des plans. La réinitialisation du mot de passe s'effectue via le téléphone enregistré (lien proposé depuis l'écran de connexion lorsque le mot de passe est incorrect).
+
+  \item \textbf{Performance :} délai maximal de \textbf{15 secondes} sur les appels réseau ; cache local d'\textbf{une heure} ; actualisation des messages non lus toutes les \textbf{30 secondes} en arrière-plan.
+
+  \item \textbf{Évolutivité :} réentraînement des modèles IA déclenché par l'administrateur dès \textbf{10 feedbacks} coach validés (seuil affiché dans l'interface). Les plans d'abonnement, exercices et programmes sont configurables depuis l'espace admin sans modification du code.
+
+  \item \textbf{Utilisabilité :} interface mobile Flutter avec indicateurs de chargement sur les opérations asynchrones et messages d'erreur explicites ; zones tactiles adaptées aux écrans mobiles.
+\end{itemize}
+
+\section{Langage de modélisation}
+
+Un langage de modélisation sert à décrire un système, une méthodologie ou un standard, qu'il soit général ou spécifique à un domaine ou à un contexte, en termes de ses composants et de leurs relations. \cite{uml}
+
+\subsection{UML}
+
+Le langage UML (Unified Modeling Language, ou langage de modélisation unifié) a été pensé pour être un langage de modélisation visuelle commun, riche sémantiquement et syntaxiquement. Il est destiné à l'architecture, la conception et la mise en œuvre de systèmes logiciels complexes par leur structure aussi bien que leur comportement. \cite{uml2}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=4cm]{image21.png}
+\caption{Logo UML}
+\end{figure}
+
+\section{Développement des modèles d'intelligence artificielle}
+
+Le moteur IA de Smart Gym repose sur deux modèles de classification \textbf{Gradient Boosting Classifier} (scikit-learn \cite{sklearn}), entraînés par le script \texttt{train.py} et exposés via une API FastAPI \cite{fastapi}.
+
+\subsection{Modèles retenus}
+
+\begin{itemize}
+  \item \textbf{Modèle fatigue :} prédit l'état post-séance (score 0--10, label \textit{fatigué} / \textit{normal}, niveau de confiance) à partir de \textbf{12 variables} : durée, intensité, IMC, âge, genre, charges, cardio, récupération, etc.
+  \item \textbf{Modèle risque de blessure :} estime le risque (\textit{faible}, \textit{modéré}, \textit{élevé}) à partir de \textbf{14 variables} : intensité, volume hebdomadaire, fatigue, équilibre charge/récupération, activité musculaire, etc.
+\end{itemize}
+
+\subsection{Entraînement et paramètres}
+
+Les jeux de données utilisés sont \texttt{exercise\_dataset.csv} (fatigue) et \texttt{multimodal\_sports\_injury\_dataset.csv} (blessure). Avant l'apprentissage, les classes sont rééquilibrées par \textbf{SMOTE} ; le jeu est ensuite scindé en \textbf{80\,\%} entraînement et \textbf{20\,\%} test.
+
+Les hyperparamètres communs aux deux modèles sont : \texttt{n\_estimators = 200}, \texttt{max\_depth = 4}, \texttt{learning\_rate = 0{,}05}, \texttt{min\_samples\_leaf = 3}.
+
+\subsection{Fonctionnalités offertes}
+
+À partir de ces modèles, Smart Gym fournit six capacités d'analyse après chaque séance enregistrée :
+
+\begin{enumerate}
+  \item \textbf{Prédiction de fatigue :} score et label avec niveau de confiance.
+  \item \textbf{Prédiction du risque de blessure :} niveau et probabilité associée.
+  \item \textbf{Détection de surcharge :} comparaison avec les séances précédentes ; alertes \textit{WARNING} ou \textit{CRITICAL} si progression trop rapide.
+  \item \textbf{Récupération musculaire :} statut par muscle (\textit{READY}, \textit{RECOVERING}, \textit{CRITICAL}) et délai estimé.
+  \item \textbf{Recommandations personnalisées :} selon l'objectif, le niveau, le sommeil et le stress déclarés.
+  \item \textbf{Alertes médicales :} si blessure en cours, antécédents ou douleurs signalées.
+\end{enumerate}
+
+\section{Gestion de projet avec Scrum}
+
+\subsection{Backlog du produit}
+
+Le Product Backlog regroupe les besoins par \textbf{fonctionnalité métier}, alignées sur les cas d'utilisation du chapitre. Chaque ligne conserve le format user story \textit{En tant que… je veux…}. Les micro-besoins ont été fusionnés en une story par capacité. Le backlog est présenté en \textbf{quatre tableaux} (besoins communs, membre, coach, administrateur) pour une lecture plus claire ; la numérotation des ID reste unique sur l'ensemble (1 à 31).
+
+\subsubsection*{Besoins communs (tous les acteurs)}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|c|p{3.2cm}|p{7.3cm}|c|}
+\hline
+\textbf{ID} & \textbf{Fonctionnalité} & \textbf{User Story} & \textbf{P.} \\
+\hline
+1 & S'authentifier & En tant qu'acteur (membre, coach ou administrateur) je veux m'authentifier avec mon identifiant et mon mot de passe & 1 \\
+\hline
+\end{tabular}
+\caption{Product Backlog : besoins communs}
+\end{table}
+
+\subsubsection*{Besoins du membre}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|c|p{3.2cm}|p{7.3cm}|c|}
+\hline
+\textbf{ID} & \textbf{Fonctionnalité} & \textbf{User Story} & \textbf{P.} \\
+\hline
+2 & Réinitialiser le mot de passe & En tant que membre je veux réinitialiser mon mot de passe via mon téléphone après une connexion avec identifiant valide et mot de passe incorrect & 1 \\
+\hline
+3 & Consulter l'accueil & En tant que membre je veux visualiser sur mon accueil mon abonnement, mon plan actif, ma récupération, ma série de séances, ma dernière séance, l'analyse IA et une alerte d'expiration prochaine & 1 \\
+\hline
+4 & Se déconnecter & En tant que membre je veux me déconnecter depuis l'en-tête de l'application & 1 \\
+\hline
+5 & Enregistrer une séance & En tant que membre je veux enregistrer une séance complète (muscles ou plan du jour, bibliothèque d'exercices, charges, durée, douleur, échauffement, cardio optionnel) et consulter l'analyse IA à la validation & 2 \\
+\hline
+6 & Historique et analyse IA & En tant que membre je veux consulter l'historique de mes séances avec les détails et les résultats IA (fatigue, blessure, surcharge et alertes de progression) & 2 \\
+\hline
+7 & Récupération musculaire & En tant que membre je veux consulter le statut, le temps de récupération et la recommandation du jour pour chaque muscle & 2 \\
+\hline
+8 & Messagerie avec le coach & En tant que membre je veux envoyer des messages à mon coach et consulter notre conversation & 3 \\
+\hline
+9 & Messagerie avec l'administration & En tant que membre je veux contacter le support administration et consulter notre conversation & 3 \\
+\hline
+10 & Gérer mon profil & En tant que membre je veux modifier mes données physiques, mon objectif, mon niveau et mes informations de santé & 3 \\
+\hline
+11 & Consulter mon abonnement & En tant que membre je veux consulter mon abonnement actif, son historique et le catalogue des offres & 3 \\
+\hline
+12 & Plans d'entraînement & En tant que membre je veux consulter mon plan actif, parcourir les programmes standards, recevoir une recommandation et en adopter un & 3 \\
+\hline
+13 & Notifications & En tant que membre je veux consulter mes notifications regroupées par thème et accéder à l'écran concerné & 3 \\
+\hline
+\end{tabular}
+\caption{Product Backlog : membre (12 user stories)}
+\end{table}
+
+\subsubsection*{Besoins du coach}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|c|p{3.2cm}|p{7.3cm}|c|}
+\hline
+\textbf{ID} & \textbf{Fonctionnalité} & \textbf{User Story} & \textbf{P.} \\
+\hline
+14 & Suivre les membres assignés & En tant que coach je veux consulter la liste de mes membres avec prédictions IA, alertes de risque et accès à leur fiche & 2 \\
+\hline
+15 & Détail d'un membre & En tant que coach je veux consulter le profil, les séances, les prédictions IA et la progression des charges d'un membre assigné & 2 \\
+\hline
+16 & Feedback IA & En tant que coach je veux valider ou corriger les prédictions IA d'une séance, attribuer une note et enregistrer mon retour & 2 \\
+\hline
+17 & Assigner un plan & En tant que coach je veux assigner ou retirer un plan standard ou personnalisé pour un membre assigné, avec un message optionnel & 2 \\
+\hline
+18 & Messagerie & En tant que coach je veux échanger avec mes membres et avec l'administrateur & 3 \\
+\hline
+19 & Statistiques IA & En tant que coach je veux visualiser la précision des prédictions IA sur mes membres assignés & 3 \\
+\hline
+20 & Profil coach & En tant que coach je veux consulter mes informations personnelles & 3 \\
+\hline
+\end{tabular}
+\caption{Product Backlog : coach (7 user stories)}
+\end{table}
+
+\subsubsection*{Besoins de l'administrateur}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|c|p{3.2cm}|p{7.3cm}|c|}
+\hline
+\textbf{ID} & \textbf{Fonctionnalité} & \textbf{User Story} & \textbf{P.} \\
+\hline
+21 & Gérer les membres & En tant qu'administrateur je veux consulter, créer, modifier et supprimer un compte membre en lui assignant un coach et un plan d'abonnement du catalogue & 1 \\
+\hline
+22 & Gérer les coaches & En tant qu'administrateur je veux créer, modifier, supprimer, activer ou désactiver un compte coach & 1 \\
+\hline
+23 & Plans d'abonnement & En tant qu'administrateur je veux créer, modifier, supprimer et activer ou désactiver les formules d'abonnement & 1 \\
+\hline
+24 & Abonnements des membres & En tant qu'administrateur je veux gérer les abonnements (création, activation, suspension, annulation, réductions, renouvellements et prolongations) & 1 \\
+\hline
+25 & Tableau de bord & En tant qu'administrateur je veux visualiser les indicateurs globaux, la répartition des membres et les statistiques d'abonnements & 1 \\
+\hline
+26 & Gérer les exercices & En tant qu'administrateur je veux créer, modifier et supprimer des exercices par muscle ciblé & 2 \\
+\hline
+27 & Plans d'entraînement & En tant qu'administrateur je veux gérer les templates de programmes et consulter les assignations actives & 2 \\
+\hline
+28 & Messagerie directe & En tant qu'administrateur je veux consulter et échanger en temps réel avec les membres et les coaches & 3 \\
+\hline
+29 & Messagerie broadcast & En tant qu'administrateur je veux diffuser un message à tous les membres ou coaches et consulter l'historique des envois & 3 \\
+\hline
+30 & Statistiques IA & En tant qu'administrateur je veux consulter les performances globales du modèle IA et l'historique des réentraînements & 4 \\
+\hline
+31 & Réentraînement IA & En tant qu'administrateur je veux lancer le réentraînement du modèle IA lorsque le seuil de retours coach est atteint & 4 \\
+\hline
+\end{tabular}
+\caption{Product Backlog : administrateur (11 user stories)}
+\end{table}
+
+\subsection{Planification des sprints}
+
+La planification s'appuie sur le backlog ci-dessus : chaque sprint vise un incrément livrable ; les user stories sont référencées par leur \textbf{ID} (le libellé complet figure dans le tableau du backlog).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{1.6cm}|p{2.4cm}|p{4.2cm}|p{5.3cm}|}
+\hline
+\textbf{Sprint} & \textbf{Période} & \textbf{Objectif} & \textbf{User stories (IDs)} \\
+\hline
+Sprint 1 & 17/02 -- 15/03/2025 & Authentification, gestion des comptes et tableaux de bord initiaux & 1, 2, 3, 21, 22, 25 \\
+\hline
+Sprint 2 & 16/03 -- 12/04/2025 & Parcours séance, analyses IA, récupération musculaire et abonnements admin & 5, 6, 7, 24 \\
+\hline
+Sprint 3 & 13/04 -- 10/05/2025 & Suivi coach, feedbacks IA, catalogue exercices/abonnements et messagerie & 14, 15, 16, 18, 23, 26, 8, 9, 28 \\
+\hline
+Sprint 4 & 11/05 -- 29/05/2025 & Profils, plans d'entraînement, notifications, IA avancée et finitions UX & 4, 10, 11, 12, 13, 17, 19, 20, 27, 29, 30, 31 \\
+\hline
+\end{tabular}
+\caption{Planification des sprints (référence au Product Backlog)}
+\end{table}
+
+\subsection{Chronologie des sprints}
+
+\begin{itemize}
+  \item \textbf{Sprint 0}
+  \begin{itemize}
+    \item \textbf{Période :} 01/02/2025 au 16/02/2025
+    \item Analyse du projet, définition des besoins, prise en main de l'environnement (Flutter \cite{flutter}, Spring Boot \cite{springboot}, FastAPI \cite{fastapi}), modélisation UML avec Visual Paradigm \cite{visualparadigm} et élaboration du backlog produit.
+  \end{itemize}
+  \item \textbf{Sprint 1}
+  \begin{itemize}
+    \item \textbf{Période :} 17/02/2025 au 15/03/2025
+    \item Authentification multi-rôles, création et modification de membres par l'admin (coach + plan catalogue), connexion membre et réinitialisation conditionnelle du mot de passe, tableau de bord membre et admin.
+  \end{itemize}
+  \item \textbf{Sprint 2}
+  \begin{itemize}
+    \item \textbf{Période :} 16/03/2025 au 12/04/2025
+    \item Enregistrement de séance (plan du jour, bibliothèque d'exercices), historique et analyse IA, récupération musculaire, gestion des abonnements membres par l'administrateur.
+  \end{itemize}
+  \item \textbf{Sprint 3}
+  \begin{itemize}
+    \item \textbf{Période :} 13/04/2025 au 10/05/2025
+    \item Roster coach, suivi et feedbacks IA limités aux membres assignés, exercices et plans d'abonnement admin, messagerie intégrée.
+  \end{itemize}
+  \item \textbf{Sprint 4}
+  \begin{itemize}
+    \item \textbf{Période :} 11/05/2025 au 29/05/2025
+    \item Accueil membre enrichi, plans d'entraînement (assignation directe par le coach, choix catalogue membre), profil et notifications groupées, déconnexion membre, statistiques IA admin/coach, réentraînement.
+  \end{itemize}
+\end{itemize}
+
+\section{Conclusion}
+
+Ce chapitre a identifié les acteurs, leurs besoins fonctionnels et non fonctionnels, et les cas d'utilisation retenus pour l'IA et les parcours métier. Les deux modèles ML et leurs apports fonctionnels ont été présentés de façon structurée. Le Product Backlog (31 user stories) et la planification en quatre sprints encadrent le développement. Le chapitre suivant présente la conception du système.
+
+%=====================================================
+% CHAPITRE III
+%=====================================================
+\chapter{L'étude conceptuelle}
+\label{chap:conception}
+
+\section{Introduction}
+
+Afin d'assurer le bon déroulement du projet, il est important de suivre une démarche de conception structurée durant le développement de l'application. La phase de conception joue un rôle essentiel puisqu'elle permet de définir l'architecture du système, les différents composants de l'application ainsi que les interactions entre eux. Dans ce chapitre, nous présentons la conception générale du projet, les architectures adoptées, les diagrammes de classes et de séquence, ainsi que l'intégration du service d'intelligence artificielle au sein du système.
+
+\section{Conception générale}
+
+\subsection{Architecture générale}
+
+L'architecture globale de notre projet est structurée autour de quatre composants principaux, chacun jouant un rôle spécifique dans le bon fonctionnement de l'application :
+
+\begin{itemize}
+  \item \textbf{Front-End (Flutter)} \cite{flutter} : interface utilisateur mobile (membre, coach, administrateur), avec gestion d'état Provider \cite{provider} et Riverpod \cite{riverpod}.
+  \item \textbf{Back-End (Spring Boot)} \cite{springboot} : API REST, logique métier et sécurité JWT via Spring Security \cite{springsecurity}.
+  \item \textbf{Service d'intelligence artificielle (FastAPI/Python)} \cite{fastapi} : microservice de prédiction (fatigue, blessure, surcharge) et de réentraînement des modèles scikit-learn \cite{sklearn}.
+  \item \textbf{Base de données (PostgreSQL)} \cite{postgresql} : persistance structurée des données métier.
+\end{itemize}
+
+Le détail des outils de développement (IDE, tests, modélisation) est synthétisé au tableau~\ref{tab:stack-techno} (chapitre~\ref{chap:realisation}).
+
+\begin{figure}[H]
+\centering
+% TODO: insérer le schéma de l'architecture générale
+% \includegraphics[width=10cm]{architecture_generale.png}
+\caption{Architecture générale de Smart Gym}
+\end{figure}
+
+\subsection{Architecture REST}
+
+Pour le développement de notre projet, nous avons adopté une architecture RESTful basée sur une séparation claire entre le frontend et le backend. Le frontend est développé avec Flutter \cite{flutter}, permettant à l'utilisateur d'interagir avec une interface mobile fluide et intuitive.
+
+Le backend principal est implémenté avec Spring Boot \cite{springboot}, qui expose des API REST et gère les opérations métier ainsi que l'accès aux données stockées dans PostgreSQL \cite{postgresql}, assurant ainsi les opérations CRUD du système.
+
+En parallèle, un service d'intelligence artificielle est développé avec FastAPI \cite{fastapi} et Python. Ce service est chargé du traitement des fonctionnalités basées sur l'IA et communique avec le backend via des requêtes HTTP (tests des endpoints avec Postman \cite{postman}).
+
+Cette architecture distribuée permet une séparation efficace des responsabilités entre les différentes couches du système, tout en améliorant la flexibilité, la scalabilité et la maintenabilité de l'application.
+
+\subsection{Patron de conception MVC}
+
+L'architecture MVC (Modèle-Vue-Contrôleur) est un modèle de conception largement adopté dans le développement d'applications, permettant d'organiser le code de manière structurée et de faciliter sa maintenance et son évolution. Elle repose sur la séparation d'une application en trois composants principaux :
+
+\begin{itemize}
+  \item \textbf{Modèle (Model) :} Il représente la logique métier ainsi que la gestion et le traitement des données de l'application.
+  \item \textbf{Vue (View) :} Elle correspond à la partie interface utilisateur, chargée d'afficher les données issues du modèle et de présenter les informations à l'utilisateur.
+  \item \textbf{Contrôleur (Controller) :} Il assure le rôle d'intermédiaire entre le modèle et la vue, en traitant les actions de l'utilisateur et en coordonnant les mises à jour nécessaires.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=10cm]{image23.jpeg}
+\caption{Architecture MVC}
+\end{figure}
+
+\section{Diagramme de classes}
+
+\subsection{Définition}
+
+Un diagramme de classes est un type de diagramme UML qui décrit un système en visualisant les différents types d'objets au sein d'un système et les types de relations statiques qui existent entre eux. Il illustre également les opérations et les attributs des classes. \cite{diag_classe}
+
+\begin{figure}[H]
+\centering
+ \includegraphics[width=16cm]{class.png}
+\caption{Diagramme de classes de Smart Gym}
+\end{figure}
+
+\section{Diagramme de séquence}
+
+\subsection{Définition}
+
+Le diagramme de séquence, faisant partie des diagrammes comportementaux en UML, permet de représenter l'enchaînement chronologique des événements ainsi que les interactions entre les acteurs et le système. Il décrit de manière détaillée le déroulement d'un scénario spécifique en mettant en évidence l'ordre des messages échangés.
+
+\subsection{Diagramme de séquence de «S'authentifier»}
+
+Chaque acteur (membre, coach ou administrateur) utilise le même écran de connexion Flutter. Le backend Spring Boot vérifie les identifiants dans PostgreSQL (BCrypt), génère un token JWT en cas de succès et renvoie le rôle. Pour le \textbf{membre}, un contrôle supplémentaire de l'abonnement (actif, en attente ou absent) peut bloquer l'accès avant l'ouverture de l'accueil. Le coach et l'administrateur sont redirigés vers leur tableau de bord respectif.
+
+\subsubsection{Membre}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{Sauthentifier_m.png}
+\caption{Diagramme de séquence «S'authentifier» (Membre)}
+\end{figure}
+
+\subsubsection{Coach}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{sauthentifier-C.png}
+\caption{Diagramme de séquence «S'authentifier» (Coach)}
+\end{figure}
+
+\subsubsection{Administrateur}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{Sauthentifier_A.png}
+\caption{Diagramme de séquence «S'authentifier» (Administrateur)}
+\end{figure}
+
+\subsection{Fonctionnalités métier principales par acteur}
+
+Après l'authentification, chaque acteur accède à sa fonctionnalité centrale : le \textbf{membre} enregistre une séance et consulte l'analyse IA ; le \textbf{coach} assigne un plan d'entraînement à un membre de son roster ; l'\textbf{administrateur} crée et configure un nouveau membre (compte, abonnement, coach optionnel).
+
+\subsubsection{Membre : Enregistrer une séance et obtenir l'analyse IA}
+
+Le membre saisit les détails de sa séance (muscles, exercices, charges, durée, douleur, RPE, échauffement). Flutter envoie les données au backend Spring Boot qui persiste la séance, puis appelle le microservice Python FastAPI pour les prédictions fatigue et blessure (avec repli heuristique si le service IA est indisponible).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio]{Enregistrer une séance.png}
+\caption{Diagramme de séquence «Enregistrer une séance et obtenir l'analyse IA» (Membre)}
+\end{figure}
+
+\subsubsection{Coach : Assigner un plan d'entraînement}
+
+Le coach choisit un membre de son roster et assigne un plan standard du catalogue ou un plan personnalisé. Le backend enregistre directement l'assignation active (source \texttt{COACH}) dans \texttt{member\_workout\_assignments} ; le membre voit le plan immédiatement sur son accueil et dans l'écran «Plans d'entraînement».
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio]{Proposer un plan d'entraînement.png}
+\caption{Diagramme de séquence «Assigner un plan d'entraînement» (Coach)}
+\end{figure}
+
+\subsubsection{Administrateur : Gérer les membres (création)}
+
+L'administrateur renseigne le formulaire de création : profil membre, compte utilisateur, abonnement (\texttt{ACTIVE} ou \texttt{PENDING}) et assignation optionnelle d'un coach. Le backend orchestre la persistance dans PostgreSQL et confirme la création.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio]{création d'un membre.png}
+\caption{Diagramme de séquence «Gérer les membres» : création (Administrateur)}
+\end{figure}
+
+\section{Intégration des modèles d'intelligence artificielle}
+\label{sec:integration-ia}
+
+\subsection{Méthode d'intégration des modèles dans l'architecture}
+
+Les modèles sont déployés dans un \textbf{microservice Python indépendant} (\texttt{FastAPI}, port \texttt{5001}), séparé du backend Java Spring Boot (port \texttt{8080}). La communication se fait via \textbf{HTTP REST synchrone} depuis \texttt{AIService.java} avec un \texttt{WebClient}. Les modèles entraînés sont sauvegardés sous format \texttt{.pkl} (joblib) : \texttt{fatigue\_model.pkl}, \texttt{injury\_model.pkl}, \texttt{injury\_scaler.pkl}.
+
+\begin{figure}[H]
+\centering
+\aidiagarch{Architecture d'intégration du microservice IA.PNG}
+\caption{Architecture d'intégration du microservice IA}
+\end{figure}
+
+\paragraph{Mécanisme de fallback :}
+Si le service Python est indisponible, \texttt{AIService.java} active automatiquement une \textbf{heuristique Java locale} qui produit une estimation basée sur des règles métier (intensité, poids, niveau, sommeil, stress). Le résultat porte la mention \texttt{"source": "HEURISTIC"} au lieu de \texttt{"source": "MODEL"}.
+
+\subsection{Intégration avec les autres composantes}
+
+\paragraph{Déclenchement automatique :}
+Quand un membre valide une séance via Flutter, \texttt{TrainingSessionController} sauvegarde la séance puis Flutter appelle immédiatement \texttt{GET /api/ai/predict/\{memberId\}/\{sessionId\}}. Ce endpoint :
+
+\begin{enumerate}
+    \item Vérifie les droits d'accès (propriétaire, coach ou admin)
+    \item Récupère les données du membre et ses séances récentes
+    \item Appelle \texttt{AIService} qui envoie la requête au microservice Python
+    \item Enrichit le résultat avec l'analyse de surcharge, les recommandations personnalisées et les alertes médicales
+    \item Retourne tout en une seule réponse JSON à Flutter
+\end{enumerate}
+
+\paragraph{Profil IA du membre (\texttt{MemberProfile}) :}
+Une entité dédiée stocke les données de personnalisation :
+
+\begin{itemize}
+    \item \textbf{Objectif sportif} (7 valeurs) : perte de poids, prise de masse, endurance, tonification, bien-être général, rééducation, performance
+    \item \textbf{Niveau auto-déclaré} : débutant, intermédiaire, avancé, athlète
+    \item \textbf{Données santé} : heures de sommeil/nuit, niveau de stress (1--10), zones de douleurs chroniques, blessures actuelles, antécédents médicaux, restrictions d'exercices
+\end{itemize}
+
+Ces données génèrent des \textbf{multiplicateurs de risque} calculés côté Java, appliqués après la prédiction du modèle Python :
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{5cm}|p{5cm}|p{3cm}|}
+\hline
+\textbf{Multiplicateur} & \textbf{Condition} & \textbf{Valeur} \\
+\hline
+Objectif \texttt{PERFORMANCE}    & Risque majoré         & $\times 1.3$ \\
+\hline
+Objectif \texttt{REHABILITATION} & Risque protégé        & $\times 0.7$ \\
+\hline
+Sommeil $< 6$h/nuit              & Récupération ralentie & $+0.3$ \\
+\hline
+Stress $\geq 8/10$               & Risque majoré         & $+0.25$ \\
+\hline
+Niveau \texttt{ATHLETE}          & Récupération rapide   & $\times 0.85$ \\
+\hline
+Niveau \texttt{BEGINNER}         & Récupération lente    & $\times 1.3$ \\
+\hline
+\end{tabular}
+\caption{Multiplicateurs de risque appliqués après la prédiction Python}
+\end{table}
+
+\subsection{Gestion des données d'entrée et de sortie}
+
+Après validation d'une séance, Spring Boot envoie un payload JSON au microservice Python, reçoit la prédiction brute, puis enrichit la réponse (surcharge, recommandations, alertes) avant de la renvoyer à l'application mobile. La figure~\ref{fig:flux-json-ia} regroupe les trois messages successifs.
+
+\begin{figure}[H]
+\centering
+\aidiagflux{5.3Données envoyées à Python (fatigue).PNG}\hfill
+\aidiagflux{5.3Réponse de Python (fatigue).PNG}\\[0.6em]
+\centering
+\aidiagfluxwide{5.3Réponse finale enrichie par Java (retournée à Flutter).PNG}
+\caption{Flux JSON : requête vers Python, réponse du modèle et réponse enrichie renvoyée au client}
+\label{fig:flux-json-ia}
+\end{figure}
+
+\subsection{Boucle d'amélioration continue (feedback → réentraînement)}
+
+Ce mécanisme constitue la composante la plus importante du système IA : il permet aux modèles de \textbf{s'améliorer dans le temps} grâce aux retours des coachs.
+
+\paragraph{Étape 1 : Soumission du feedback (Coach)}
+Après chaque séance, le coach peut confirmer ou corriger la prédiction de fatigue, le risque de blessure et le niveau de surcharge, noter la qualité de la prédiction (1 à 5 étoiles) et ajouter ses observations. Ces données sont stockées dans l'entité \texttt{AIFeedback}.
+
+\paragraph{Étape 2 : Monitoring (Admin)}
+L'administrateur dispose d'un tableau de bord IA dédié  organisé en deux onglets :
+\begin{itemize}
+    \item \textbf{Onglet Performances :} taux de précision du modèle fatigue et du modèle blessure (endpoint \texttt{GET /api/ai/retrain/accuracy}), nombre total de corrections enregistrées et volume de feedbacks disponibles pour le prochain réentraînement.
+    \item \textbf{Onglet Réentraînement :} barre de progression des feedbacks vers le seuil configurable (\texttt{pendingFeedbacks / minimumRequired}), date du dernier réentraînement (\texttt{lastRetrainAt}), et historique complet des réentraînements passés (succès ou échec).
+\end{itemize}
+Le coach dispose quant à lui d'un écran séparé (statistiques IA) qui interroge l'endpoint \texttt{GET /api/ai/feedback/accuracy} pour afficher le taux de précision global ainsi que les statistiques par membre (précision fatigue, précision blessure, note moyenne, nombre de corrections soumises).
+
+\paragraph{Étape 3 : Déclenchement du réentraînement (Admin)}
+Dès que le seuil configurable de feedbacks est atteint (\texttt{readyToRetrain = true}), le bouton de déclenchement s'active dans l'interface. L'administrateur peut alors lancer le réentraînement depuis le dashboard (endpoint Flutter : \texttt{POST /api/ai/retrain/trigger} vers Spring Boot) :
+\begin{enumerate}
+    \item Spring Boot envoie les données formatées à Python (\texttt{POST /retrain} sur le port \texttt{5001})
+    \item Python sauvegarde les données dans un fichier JSON horodaté dans \texttt{/retrain\_data/}
+    \item Python relance \texttt{train.py --retrain --use-feedback} en arrière-plan (BackgroundTasks FastAPI)
+    \item Les nouveaux modèles \texttt{.pkl} sont rechargés à chaud sans redémarrer le service
+    \item Spring Boot enregistre l'entrée dans l'historique et renvoie le résultat à Flutter
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\aidiagboucle{Boucle d'amélioration continue du système IA.PNG}
+\caption{Boucle d'amélioration continue du système IA}
+\end{figure}
+
+\subsection{Résultats et validation des modèles}
+\label{sec:resultats-validation-ia}
+
+Les métriques ci-dessous proviennent de l'exécution du script \texttt{train.py} sur les jeux de données et avec les hyperparamètres présentés au chapitre~II. Elles mesurent la capacité de généralisation \textbf{hors échantillon} sur le jeu de test (20\,\%), avant tout enrichissement côté Java (multiplicateurs de profil, surcharge, recommandations).
+
+\paragraph{Protocole.}
+Pour chaque modèle, les classes minoritaires sont rééquilibrées par SMOTE sur l'ensemble d'entraînement ; les métriques sont calculées sur le sous-ensemble de test non vu à l'apprentissage. Nous retenons l'\textbf{accuracy} globale et le \textbf{score F1} par classe (fatigué / normal, risque élevé / faible), indicateurs adaptés à des problèmes légèrement déséquilibrés.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Modèle} & \textbf{Jeu de test} & \textbf{Accuracy} & \textbf{F1 (classe 0)} & \textbf{F1 (classe 1)} \\
+\hline
+Fatigue   & 1\,168 échantillons & 65{,}8\,\% & 0{,}65 & 0{,}66 \\
+\hline
+Blessure  & 3\,948 échantillons & 69{,}4\,\% & 0{,}72 & 0{,}66 \\
+\hline
+\end{tabular}
+\caption{Performances hors échantillon après entraînement standard (\texttt{train.py})}
+\label{tab:metriques-modeles-ia}
+\end{table}
+
+\paragraph{Modèle fatigue.}
+Sur \texttt{exercise\_dataset.csv} (3\,864 lignes exploitables, label dérivé du quartile supérieur de fréquence cardiaque), le modèle atteint une accuracy de \textbf{65{,}8\,\%} avec des scores F1 équilibrés (0{,}65 et 0{,}66). Cette performance modérée reflète la difficulté intrinsèque du signal physiologique disponible hors capteur embarqué ; elle reste suffisante pour alimenter des alertes indicatives, complétées par l'analyse de surcharge et le profil membre côté Spring Boot.
+
+\paragraph{Modèle blessure.}
+Sur \texttt{multimodal\_sports\_injury\_dataset.csv} (15\,420 lignes), le classifieur est entraîné sur \textbf{14 variables} (sans score ACL, jugé redondant avec l'âge, la fatigue et l'équilibre charge/récupération). Sur le jeu de test, il atteint une accuracy de \textbf{69{,}4\,\%} (F1 : 0{,}72 pour la classe «~sans blessure~», 0{,}66 pour la classe «~blessure~»). Les importances de variables mettent en avant l'âge et les jours de récupération, ce qui est cohérent avec la prévention des blessures en salle. La validation \textbf{en conditions réelles} repose en complément sur la boucle de feedback coach et le tableau de bord administrateur (figure~\ref{fig:perfo-modeles-ch3}), qui compare les prédictions aux corrections terrain.
+
+\begin{figure}[H]
+\centering
+\aidiagperfo{perfo.PNG}
+\caption{Écran administrateur : suivi des performances IA et volume de feedbacks disponibles}
+\label{fig:perfo-modeles-ch3}
+\end{figure}
+
+\paragraph{Synthèse.}
+Le pipeline d'entraînement produit deux modèles aux performances \textbf{réalistes} sur jeu de test statique (F1 macro $\approx$ 0{,}66 pour la fatigue, $\approx$ 0{,}69 pour la blessure). L'architecture Smart Gym ne s'appuie pas uniquement sur ces chiffres offline : le fallback heuristique Java, l'enrichissement post-prédiction et la boucle feedback $\rightarrow$ réentraînement garantissent robustesse et amélioration continue lorsque de nouvelles séances réelles alimentent \texttt{retrain\_data/}.
+
+\subsection{Impact sur l'architecture globale}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{3.5cm}|p{9.5cm}|}
+\hline
+\textbf{Dimension} & \textbf{Description} \\
+\hline
+\textbf{Sécurité} & Le microservice Python n'est jamais accessible directement depuis Flutter. Tous les appels transitent par Spring Boot, qui vérifie le JWT. Les endpoints de réentraînement sont réservés à l'administrateur. \\
+\hline
+\textbf{Résilience} & Le fallback heuristique garantit la continuité de l'application même si le service Python est hors ligne. \\
+\hline
+\textbf{Séparation des responsabilités} &
+\begin{minipage}[t]{8.8cm}
+Python gère uniquement l'inférence ML. Toute la logique métier reste encapsulée dans Spring Boot :
+\begin{itemize}
+  \item enrichissement ;
+  \item recommandations ;
+  \item alertes ;
+  \item droits d'accès.
+\end{itemize}
+\end{minipage} \\
+\hline
+\textbf{Amélioration sans intervention technique} & Le réentraînement peut être déclenché par l'administrateur sans modification du code, uniquement via l'interface Flutter du dashboard. \\
+\hline
+\end{tabular}
+\caption{Impact de l'intégration IA sur l'architecture globale}
+\end{table}
+
+\section{Conclusion}
+
+Ce chapitre a décrit l'architecture à trois couches (Flutter, Spring Boot, FastAPI, PostgreSQL) et les choix de conception retenus pour le projet. Les diagrammes UML formalisent les interactions entre acteurs et composants :
+\begin{itemize}
+  \item diagrammes de classes ;
+  \item séquences d'authentification ;
+  \item parcours métier.
+\end{itemize}
+L'intégration du microservice IA (flux JSON, enrichissement côté Java, feedback coach et réentraînement) constitue le cœur technique de Smart Gym. Le chapitre suivant présente la réalisation concrète et les interfaces de l'application.
+
+%=====================================================
+% CHAPITRE IV
+%=====================================================
+\chapter{Réalisation}
+\label{chap:realisation}
+
+\section{Introduction}
+
+Après avoir finalisé la phase de conception, nous passons maintenant à l'étape essentielle de la réalisation de notre projet. Cette phase consiste à traduire les concepts définis en UML en code source dans plusieurs langages spécifiques. Ce chapitre se divise en deux sections principales : la première présente l'environnement de travail et le tableau~\ref{tab:stack-techno} des technologies utilisées ; la seconde illustre les principales interfaces de l'application.
+
+\section{Environnement de travail}
+
+\subsection{Environnement matériel}
+
+Les configurations matérielles de la machine utilisée incluent :
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{5cm}|p{7cm}|}
+\hline
+\textbf{Caractéristique} & \textbf{Description} \\
+\hline
+Modèle du PC & ASUS VivoBook X515FAC \\
+\hline
+Processeur & Intel Core i3-10110U @ 2.10 GHz \\
+\hline
+Mémoire vive (RAM) & 20 Go \\
+\hline
+Carte graphique & Intel® UHD Graphics \\
+\hline
+Système d'exploitation & Windows 10 Famille 64 bits \\
+\hline
+\end{tabular}
+\caption{Configuration matérielle}
+\end{table}
+
+\subsection{Environnement logiciel}
+
+Le tableau~\ref{tab:stack-techno} présente la stack technologique retenue : frameworks, outils de développement, base de données et microservice d'intelligence artificielle, avec le rôle de chaque composant dans l'application.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{|>{\centering\arraybackslash}m{2cm}|p{2.5cm}|p{2.9cm}|p{5.6cm}|}
+\hline
+\textbf{Logo} & \textbf{Composant} & \textbf{Type} & \textbf{Rôle dans l'application} \\
+\hline
+\stacklogo{image34.png} & Flutter \cite{flutter} & Framework mobile &
+Interface utilisateur (membre, coach, administrateur) en Dart. \\
+\hline
+\stacklogo{image201.jpg} & Provider \cite{provider} & Gestion d'état &
+Partage de données entre widgets et rafraîchissement de l'interface. \\
+\hline
+\stacklogo{image200.png} & Riverpod \cite{riverpod} & Gestion d'état &
+Gestion d'état avancée sur les écrans les plus complexes. \\
+\hline
+\stacklogo{image35.jpeg} & Spring Boot \cite{springboot} & Backend Java &
+API REST, logique métier et orchestration des services. \\
+\hline
+\stacklogo{image36.png} & Spring Security \cite{springsecurity} & Sécurité &
+Authentification JWT et contrôle d'accès par rôle (ADMIN, COACH, MEMBRE). \\
+\hline
+\stacklogo{image32.jpg} & PostgreSQL \cite{postgresql} & Base de données &
+Stockage des membres, séances, abonnements, messages et prédictions IA. \\
+\hline
+\stacklogo{logo_fastapi.png} & FastAPI \cite{fastapi} & Microservice Python &
+Exécution des modèles IA (prédiction et réentraînement). \\
+\hline
+\stacklogo{logo_sklearn.png} & scikit-learn \cite{sklearn} & Machine learning &
+Entraînement et inférence des modèles fatigue et blessure. \\
+\hline
+\stacklogo{image29.jpeg} & Visual Studio Code \cite{vscode} & IDE &
+Développement du frontend et des scripts du projet. \\
+\hline
+\stacklogo{IntelliJ_IDEA_icon.png} & IntelliJ IDEA \cite{intellij} & IDE &
+Développement du backend Spring Boot. \\
+\hline
+\stacklogo{image31.jpeg} & Postman \cite{postman} & Test d'API &
+Vérification et documentation des endpoints REST. \\
+\hline
+\stacklogo{image28.jpeg} & Visual Paradigm \cite{visualparadigm} & Modélisation UML &
+Élaboration des diagrammes de cas d'utilisation et de séquence. \\
+\hline
+\end{tabular}
+\caption{Stack technologique et outils de développement}
+\label{tab:stack-techno}
+\end{table}
+
+\section{Description des interfaces}
+\label{sec:interfaces-principales}
+
+Cette section présente les \textbf{écrans représentatifs} de Smart Gym (connexion, parcours IA, administration et coaching). Les autres captures sont regroupées en \hyperref[annexe]{annexe}. Les trois rôles partagent le même écran de connexion.
+
+\subsection{Interfaces du membre}
+
+\subsubsection{Connexion}
+
+Écran unique pour membre, coach et administrateur : saisie de l'identifiant et du mot de passe (aucune inscription publique).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=10cm]{cnx.PNG}
+\caption{Écran de connexion}
+\end{figure}
+
+\subsubsection{Tableau de bord (Accueil)}
+
+Vue d'accueil : plan du jour, raccourci séance, indicateurs synthétiques et aperçu de la dernière analyse IA.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=10cm]{membre_dashboard.PNG}
+\caption{Tableau de bord : Accueil}
+\end{figure}
+
+\subsubsection{Nouvelle séance}
+
+Assistant en six étapes (muscles, exercices, charges, ressenti) avec analyse IA à la validation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=4cm]{enrg_sceance1.PNG}\hfill
+\includegraphics[width=4cm]{enrg_sceance2.PNG}\hfill
+\includegraphics[width=4cm]{enrg_sceance3.PNG}\\[0.4cm]
+\includegraphics[width=4cm]{enrg_sceance4.PNG}\hfill
+\includegraphics[width=4cm]{enrg_sceance5.PNG}\hfill
+\includegraphics[width=4cm]{enrg_sceance6.PNG}
+\caption{Enregistrement d'une nouvelle séance}
+\end{figure}
+
+\subsubsection{Historique et analyse IA}
+
+Consultation des séances passées et détail des prédictions (fatigue, blessure, surcharge, recommandations).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth,keepaspectratio]{membre_historique.PNG}\hfill
+\includegraphics[width=0.48\textwidth,keepaspectratio]{membre_analyse_ia.PNG}
+\caption{Historique des séances et analyse IA}
+\end{figure}
+
+\subsubsection{Récupération musculaire}
+
+Suivi de l'état de chaque muscle (prêt, en récupération ou à ménager) et recommandation pour la séance du jour, calculés par le moteur IA.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=10cm]{rec_muscl.PNG}
+\caption{Récupération musculaire}
+\end{figure}
+
+\subsection{Interfaces de l'administrateur}
+
+\subsubsection{Tableau de bord}
+
+Statistiques globales de la salle : membres, coaches, abonnements et graphiques de synthèse.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth,keepaspectratio]{tab_bored_admin1.PNG}\hfill
+\includegraphics[width=0.48\textwidth,keepaspectratio]{tab_bored_admin2.PNG}
+\caption{Tableau de bord administrateur}
+\end{figure}
+
+\subsubsection{Création d'un membre}
+
+Formulaire de création avec profil, abonnement, activation et assignation du coach responsable.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=10cm]{admin_add_membre.PNG}
+\caption{Création d'un membre}
+\end{figure}
+
+\subsubsection{Intelligence artificielle}
+
+Suivi des performances des modèles et déclenchement du réentraînement lorsque le seuil de feedbacks est atteint.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth,keepaspectratio]{perfo.PNG}\hfill
+\includegraphics[width=0.55\textwidth,keepaspectratio]{reentr.PNG}
+\caption{Statistiques IA et réentraînement}
+\end{figure}
+
+\subsection{Interfaces du coach}
+
+\subsubsection{Membres assignés et détail}
+
+Liste des adhérents suivis avec indicateurs IA ; accès à la fiche détaillée (profil, plan, historique).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth,keepaspectratio]{dashbored_coach.PNG}\hfill
+\includegraphics[width=0.48\textwidth,keepaspectratio]{coach_detail_membre.PNG}
+\caption{Liste des membres assignés et fiche détail}
+\end{figure}
+
+\subsubsection{Feedback IA}
+
+Validation ou correction des prédictions IA par le coach après une séance.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=10cm]{evaa.PNG}
+\caption{Feedback IA sur une séance}
+\end{figure}
+
+\section{Conclusion}
+
+Ce chapitre a présenté l'environnement de développement (tableau~\ref{tab:stack-techno}) et les interfaces principales des trois rôles. Les écrans complémentaires figurent en \hyperref[annexe]{annexe}. Cette réalisation traduit les besoins et la conception formalisés aux chapitres précédents.
+
+%=====================================================
+% CONCLUSION ET PERSPECTIVES
+%=====================================================
+\chapter*{Conclusion et perspectives}
+\addcontentsline{toc}{chapter}{Conclusion et perspectives}
+
+\section*{Conclusion}
+
+Ce rapport présente Smart Gym, plateforme mobile de gestion de salle de sport enrichie par l'intelligence artificielle pour la prédiction de fatigue, de blessure et de surcharge musculaire. L'objectif était de centraliser, pour l'administrateur, le coach et le membre, la gestion, le suivi et l'analyse prédictive dans un seul écosystème.
+
+L'étude de l'existant a orienté les choix fonctionnels ; les besoins ont été formalisés (UML, backlog Scrum) puis traduits en une architecture Flutter \cite{flutter}, Spring Boot \cite{springboot} et FastAPI \cite{fastapi} avec modèles scikit-learn \cite{sklearn}. La réalisation couvre l'administration, le coaching par roster, les séances analysées par IA, la messagerie et la boucle de feedback/réentraînement. Les tests menés confirment la faisabilité technique d'une chaîne complète : enregistrement de séance, prédiction, enrichissement côté backend et retour coach pour améliorer les modèles.
+
+Au terme de ce travail, Smart Gym répond au besoin initial d'une solution intégrée, distincte des applications administratives ou purement sportives existantes, en plaçant l'IA au service de la prévention et du suivi personnalisé.
+
+\section*{Perspectives}
+
+Pour prolonger Smart Gym au-delà du périmètre livré dans ce PFE, les évolutions envisagées sont organisées selon trois horizons temporels.
+
+\subsection*{Court terme }
+
+\begin{itemize}
+  \item Renforcer la \textbf{sécurité} (JWT sur tous les endpoints sensibles, durcissement des règles d'accès).
+  \item Déployer des \textbf{notifications push} : expiration d'abonnement, alertes IA, messages non lus.
+  \item Améliorer les \textbf{tableaux de bord} administrateur et coach (statistiques IA, abonnements).
+  \item Fiabiliser le \textbf{pipeline ML} (alignement des variables entre entraînement et production, métriques offline/terrain).
+
+\end{itemize}
+
+\subsection*{Moyen terme }
+
+\begin{itemize}
+  \item \textbf{Hébergement cloud} du backend, du microservice IA et de PostgreSQL.
+  \item Publication d'une \textbf{version iOS} en complément de l'application Flutter.
+  \item Ajout d'un \textbf{module nutrition} (apports, recommandations selon l'objectif sportif).
+  \item Enrichissement des données réelles via les \textbf{feedbacks coach} et réentraînements pour améliorer fatigue et blessure.
+  \item Tests utilisateurs élargis en conditions réelles de salle.
+\end{itemize}
+
+\subsection*{Long terme }
+
+\begin{itemize}
+  \item Intégration de \textbf{capteurs connectés} (montre, cardio, balance) pour affiner les prédictions.
+  \item Exploration du \textbf{deep learning} sur l'historique des séances (séries temporelles).
+  \item Extension \textbf{multi-établissements} : plusieurs salles, tableau de bord réseau.
+  \item Ouverture éventuelle d'une \textbf{API publique} pour partenaires (nutrition, équipementiers).
+\end{itemize}
+
+Ces perspectives confirment que Smart Gym constitue une base évolutive : outil de gestion de salle et socle d'analyse prédictive pour un accompagnement sportif plus sûr et plus personnalisé.
+
+%=====================================================
+% BIBLIOGRAPHIE
+%=====================================================
+\renewcommand{\refname}{Bibliographie}
+\phantomsection
+\addcontentsline{toc}{chapter}{Bibliographie}
+\begin{thebibliography}{99}
+
+\bibitem{scrum}
+\url{https://ignition-program.com/tuto/la-methode-scrum-pour-les-nuls} (consulté le 17/02/2025)
+
+\bibitem{uml2}
+\url{https://www.lucidchart.com/pages/fr/langage-uml} (consulté le 16/02/2025)
+
+\bibitem{uml}
+\url{https://edutechwiki.unige.ch/fr/Langage_de_modelisation} (consulté le 15/02/2025)
+
+\bibitem{diag_classe}
+\url{https://creately.com/fr/diagram-type/diagramme-classe/} (consulté le 17/02/2025)
+
+\bibitem{flutter}
+\url{https://flutter.dev/docs} (consulté le 20/03/2025)
+
+\bibitem{springboot}
+\url{https://spring.io/projects/spring-boot} (consulté le 20/03/2025)
+
+\bibitem{fastapi}
+\url{https://fastapi.tiangolo.com/} (consulté le 15/04/2025)
+
+\bibitem{sklearn}
+\url{https://scikit-learn.org/stable/} (consulté le 15/04/2025)
+
+\bibitem{postgresql}
+\url{https://www.postgresql.org/docs/} (consulté le 10/03/2025)
+
+\bibitem{mindbody}
+Mindbody Inc., \textit{Plateforme de gestion pour établissements sportifs et bien-être}, \url{https://www.mindbodyonline.com/} (consulté le 10/02/2025)
+
+\bibitem{trainerize}
+ABC Trainerize, \textit{Logiciel de coaching fitness en ligne}, \url{https://www.trainerize.com/} (consulté le 10/02/2025)
+
+\bibitem{myfitnesspal}
+MyFitnessPal Inc., \textit{Application de suivi nutritionnel et d'activité physique}, \url{https://www.myfitnesspal.com/} (consulté le 10/02/2025)
+
+\bibitem{vscode}
+Microsoft Corporation, \textit{Documentation Visual Studio Code}, \url{https://code.visualstudio.com/docs} (consulté le 18/03/2025)
+
+\bibitem{postman}
+Postman Inc., \textit{Documentation Postman : test et documentation d'API}, \url{https://learning.postman.com/docs/introduction/overview/} (consulté le 22/03/2025)
+
+\bibitem{provider}
+Dart team et communauté Flutter, \textit{Package Provider : gestion d'état}, \url{https://pub.dev/packages/provider} (consulté le 25/03/2025)
+
+\bibitem{riverpod}
+R. Roussel, \textit{Documentation Riverpod}, \url{https://riverpod.dev/} (consulté le 25/03/2025)
+
+\bibitem{springsecurity}
+VMware Inc., \textit{Spring Security : Reference Documentation}, \url{https://docs.spring.io/spring-security/reference/} (consulté le 20/03/2025)
+
+\bibitem{intellij}
+JetBrains s.r.o., \textit{Documentation IntelliJ IDEA}, \url{https://www.jetbrains.com/help/idea/} (consulté le 20/03/2025)
+
+\bibitem{visualparadigm}
+Visual Paradigm International, \textit{Visual Paradigm Online : guide utilisateur}, \url{https://www.visual-paradigm.com/support/} (consulté le 17/02/2025)
+
+\end{thebibliography}
+
+%=====================================================
+% ANNEXE
+%=====================================================
+\chapter*{Annexe}
+\addcontentsline{toc}{chapter}{Annexe}
+\label{annexe}
+
+Cette annexe regroupe les \textbf{captures d'écran complémentaires} de Smart Gym, non détaillées au chapitre~\ref{chap:realisation}. Elles illustrent les écrans secondaires de gestion, de communication et de profil pour chaque rôle.
+
+\subsection*{Membre}
+
+Écrans accessibles depuis les onglets \textit{Profil} et \textit{Messages} : réinitialisation du mot de passe, notifications, messagerie, espace personnel, profil sportif, abonnement et choix des plans d'entraînement.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=8cm]{membre_mot_de_passe.PNG}
+\caption{Réinitialisation du mot de passe}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=8cm]{membre_notifications.PNG}
+\caption{Centre de notifications}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth,keepaspectratio]{messag_coach.PNG}\hfill
+\includegraphics[width=0.48\textwidth,keepaspectratio]{messag_admin.PNG}
+\caption{Messagerie membre}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=8cm]{mon_espace.PNG}
+\caption{Mon espace personnel}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth,keepaspectratio]{mes_infos.PNG}\hfill
+\includegraphics[width=0.48\textwidth,keepaspectratio]{objectif.PNG}
+\caption{Mon profil}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth,keepaspectratio]{mon_abonne.PNG}\hfill
+\includegraphics[width=0.48\textwidth,keepaspectratio]{offre.PNG}
+\caption{Abonnement et catalogue des offres}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=8cm]{plan_dentrenn.PNG}
+\caption{Plans d'entraînement (membre)}
+\end{figure}
+
+\subsection*{Administrateur}
+
+Écrans de gestion quotidienne de la salle : coaches et membres, catalogue d'exercices, abonnements, modèles de programmes, assignations en cours, messagerie individuelle et diffusion de messages groupés.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth,keepaspectratio]{admin_gerer_coach.PNG}\hfill
+\includegraphics[width=0.48\textwidth,keepaspectratio]{image104.PNG}
+\caption{Gestion des coaches}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=8cm]{admin_gerer_membre.PNG}
+\caption{Liste des membres}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth,keepaspectratio]{geEXER.PNG}\hfill
+\includegraphics[width=0.48\textwidth,keepaspectratio]{abonne.PNG}
+\caption{Bibliothèque d'exercices et abonnements}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth,keepaspectratio]{plan_entren.PNG}\hfill
+\includegraphics[width=0.48\textwidth,keepaspectratio]{assignation.PNG}
+\caption{Plans d'entraînement et assignations}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth,keepaspectratio]{image109.PNG}\hfill
+\includegraphics[width=0.48\textwidth,keepaspectratio]{image1010.PNG}
+\caption{Messagerie et diffusion (administrateur)}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=8cm]{image1011.PNG}
+\caption{Historique des diffusions}
+\end{figure}
+
+\subsection*{Coach}
+
+Écrans complémentaires de l'espace coach : assignation d'un plan standard ou personnalisé, statistiques de précision IA, échange avec l'administration et mise à jour du profil.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth,keepaspectratio]{cr7.PNG}\hfill
+\includegraphics[width=0.48\textwidth,keepaspectratio]{suggerer.PNG}
+\caption{Assignation et plan personnalisé}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth,keepaspectratio]{statss.PNG}\hfill
+\includegraphics[width=0.48\textwidth,keepaspectratio]{coach_admin.PNG}
+\caption{Statistiques IA et messagerie coach}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=8cm]{profilcoach.PNG}
+\caption{Profil coach}
+\end{figure}
+
+%=====================================================
+% QUATRIÈME DE COUVERTURE : Résumé + Abstract (même page, hors chapitres)
+%=====================================================
+\clearpage
+\markboth{}{}%
+\thispagestyle{backcover}
+\enlargethispage{2\baselineskip}
+\begin{center}
+  {\large\bfseries Résumé}\\[0.6em]
+\end{center}
+\noindent
+Smart Gym est une application mobile de gestion de salle de sport pour trois profils (administrateur, coach, membre), reposant sur Flutter \cite{flutter}, Spring Boot \cite{springboot}, FastAPI \cite{fastapi} et PostgreSQL \cite{postgresql}. Après chaque séance, des modèles scikit-learn \cite{sklearn} estiment la fatigue, le risque de blessure et la surcharge musculaire. Un mécanisme de feedback coach et de réentraînement supervise l'amélioration continue des prédictions.
+
+\noindent\textbf{Mots-clés :} gestion de salle de sport, Flutter, Spring Boot, FastAPI, intelligence artificielle, machine learning, prédiction de fatigue, risque de blessure
+
+\vspace{1.2em}
+\begin{center}
+  {\large\bfseries Abstract}\\[0.6em]
+\end{center}
+\noindent
+Smart Gym is an intelligent mobile application for gym management, designed for three stakeholders: the administrator, the coach, and the member. The solution follows a three-tier architecture: a Flutter client, a Spring Boot backend, and a FastAPI artificial intelligence microservice, with PostgreSQL for data persistence.
+
+After each recorded workout session, the system generates predictive insights (fatigue, injury risk, and muscular overload) using Gradient Boosting models trained with scikit-learn. A coach feedback loop and supervised retraining improve prediction quality over time in real-world conditions.
+
+\noindent\textbf{Keywords:} smart gym, mobile application, artificial intelligence, Spring Boot, Flutter, injury prevention, subscription management
+
+\end{document}
